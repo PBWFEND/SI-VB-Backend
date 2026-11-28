@@ -1,0 +1,162 @@
+import type { Request, Response, NextFunction } from "express";
+import jwt, { type SignOptions } from "jsonwebtoken";
+import {
+  findUserByEmail,
+  hashPassword,
+  registerUser,
+  verifyPassword,
+} from "../services/auth.service.js";
+import {
+  isNonEmptyString,
+  isValidEmail,
+  isStringInLength,
+  LIMITS,
+} from "../middleware/validate.middleware.js";
+import {
+  validationError,
+  conflict,
+  unauthorized,
+} from "../errors/app-error.js";
+import { env } from "../config/env.js";
+
+// ============================================================
+// POST /auth/register
+// ============================================================
+export const register = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { nama, email, password } = req.body;
+
+    if (!isNonEmptyString(nama)) {
+      throw validationError("Nama wajib diisi dan tidak boleh kosong");
+    }
+    if (!isNonEmptyString(email)) {
+      throw validationError("Email wajib diisi dan tidak boleh kosong");
+    }
+    if (!isNonEmptyString(password)) {
+      throw validationError("Password wajib diisi dan tidak boleh kosong");
+    }
+
+    if (!isStringInLength(nama, LIMITS.NAMA_MIN, LIMITS.NAMA_MAX)) {
+      throw validationError(`Nama harus antara ${LIMITS.NAMA_MIN}–${LIMITS.NAMA_MAX} karakter`);
+    }
+
+    const emailBersih = email.trim().toLowerCase();
+
+    if (emailBersih.length > LIMITS.EMAIL_MAX) {
+      throw validationError(`Email maks ${LIMITS.EMAIL_MAX} karakter`);
+    }
+
+    if (!isValidEmail(emailBersih)) {
+      throw validationError("Format email tidak valid");
+    }
+
+    if (password.length < LIMITS.PASSWORD_MIN) {
+      throw validationError(`Password minimal ${LIMITS.PASSWORD_MIN} karakter`);
+    }
+
+    if (password.length > LIMITS.PASSWORD_MAX) {
+      throw validationError(`Password maksimal ${LIMITS.PASSWORD_MAX} karakter`);
+    }
+
+    const penggunaLama = await findUserByEmail(emailBersih);
+    if (penggunaLama) {
+      throw conflict("Email sudah terdaftar");
+    }
+
+    const passwordHash = await hashPassword(password);
+
+    const pengguna = await registerUser({
+      nama: nama.trim(),
+      email: emailBersih,
+      passwordHash,
+    });
+
+    res.status(201).json({
+      status: "success",
+      message: "Registrasi berhasil",
+      data: pengguna,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ============================================================
+// POST /auth/login
+// ============================================================
+export const login = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!isNonEmptyString(email)) {
+      throw validationError("Email wajib diisi dan tidak boleh kosong");
+    }
+    if (!isNonEmptyString(password)) {
+      throw validationError("Password wajib diisi dan tidak boleh kosong");
+    }
+
+    const emailBersih = email.trim().toLowerCase();
+    const user = await findUserByEmail(emailBersih);
+
+    if (!user || !user.passwordHash) {
+      throw unauthorized("Email atau password salah");
+    }
+
+    const isMatch = await verifyPassword(password, user.passwordHash);
+    if (!isMatch) {
+      throw unauthorized("Email atau password salah");
+    }
+
+    const signOptions: SignOptions = {
+      expiresIn: env.JWT_EXPIRES_IN as unknown as SignOptions["expiresIn"],
+    };
+
+    const token = jwt.sign(
+      { sub: user.id, role: user.role },
+      env.JWT_SECRET,
+      signOptions
+    );
+
+    res.status(200).json({
+      status: "success",
+      message: "Login berhasil",
+      token,
+      data: {
+        id: user.id,
+        nama: user.nama,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ============================================================
+// GET /auth/me
+// ============================================================
+export const me = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = res.locals.user?.id;
+    if (!userId) {
+      throw unauthorized("Autentikasi diperlukan");
+    }
+
+    res.status(200).json({
+      status: "success",
+      message: "Data akun berhasil diambil",
+      data: res.locals.user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
