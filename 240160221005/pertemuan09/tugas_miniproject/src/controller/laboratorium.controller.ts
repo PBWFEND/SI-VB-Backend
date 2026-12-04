@@ -82,7 +82,8 @@ export const remove = async (req: Request, res: Response, next: NextFunction) =>
     const lab = await service.remove(Number(req.params.id));
     if (!lab) throw new ApiError(404, `Laboratorium dengan id ${req.params.id} tidak ditemukan`);
 
-    // 204 No Content — tanpa body
-    return res.status(204).send();
+
+    // 204 No Content — berhasil menghapus, tanpa mengembalikan JSON body
+    return res.status(204).send(); 
   } catch (err) { next(err); }
 };
