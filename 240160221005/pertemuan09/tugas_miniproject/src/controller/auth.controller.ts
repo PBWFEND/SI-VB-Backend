@@ -7,8 +7,6 @@ import { FieldError } from '../utils/ApiError';
 export const register = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await service.register(req.body as RegisterInput);
-    
-    // Status 201 Created untuk pembuatan resource baru (Register)
     res.setHeader('Location', `/auth/users/${result.user.id}`);
     return success(res, {
       statusCode: 201,
@@ -16,6 +14,7 @@ export const register = async (req: Request, res: Response, next: NextFunction) 
       data: result, // { user, token } — tanpa password
     });
   } catch (err: any) {
+
     // Cek jika error adalah Prisma Unique Constraint (P2002)
     if (err?.code === 'P2002') {
       const target = String(err?.meta?.target);
@@ -39,6 +38,7 @@ export const register = async (req: Request, res: Response, next: NextFunction) 
     }
 
     // Error lain (misal database mati) lempar ke global errorHandler
+ 
     next(err);
   }
 };
@@ -48,6 +48,7 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
     const result = await service.login(req.body as LoginInput);
     
     // Status 200 OK untuk Login (karena tidak membuat resource baru di database)
+
     return success(res, {
       statusCode: 200,
       message: 'Login berhasil',

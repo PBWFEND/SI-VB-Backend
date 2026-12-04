@@ -1,7 +1,9 @@
 # Mini Project UTS — REST API Laboratorium + Auth
 
+
 Backend REST API dengan pola route → validator → controller → service → Prisma.
 Domain: Laboratorium + User (Auth) · Database: SQLite · Runtime: TypeScript/Node.js.
+
 
 ---
 
@@ -129,6 +131,7 @@ Response:
              }
 }
 ```
+
 # perbaikan
 ```bash
 curl.exe -i -X POST http://localhost:3008/auth/register \
@@ -150,6 +153,7 @@ Keep-Alive: timeout=5
 
 {"success":true,"message":"Registrasi berhasil","data":{"user":{"id":3,"email":"krating@kampus.ac.id","name":"Krating","createdAt":"2026-11-23T10:10:57.496Z","updatedAt":"2026-11-23T10:10:57.496Z"},"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwiZW1haWwiOiJrcmF0aW5nQGthbXB1cy5hYy5pZCIsImlhdCI6MTc5NTQyODY1NywiZXhwIjoxNzk1NTE1MDU3fQ.s3sUr8y1-xgt-PYw8HCQC0WIpLC81uXmpDmxYBG_g4c"}}
 ```
+
 ### 2. Register email duplikat → 409
 
 ```bash
@@ -483,7 +487,6 @@ Connection: keep-alive
 Keep-Alive: timeout=5
 
 ```
-
 
 ## Uji Persistensi
 
