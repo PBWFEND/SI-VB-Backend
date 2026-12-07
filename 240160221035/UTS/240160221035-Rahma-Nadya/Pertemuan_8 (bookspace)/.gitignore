@@ -1,8 +1,7 @@
-node_modules/
+﻿node_modules/
 .env
-.env.*
 *.db
+*.db-journal
+dist/
 generated/
-body.json
-invalid.json
-update.json
+prisma/generated/
