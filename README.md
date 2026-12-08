@@ -73,18 +73,18 @@ Pull Request yang belum memenuhi ketentuan tidak di-merge; bot menyertakan alasa
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/disti-setiawati">
-        <img src="https://avatars.githubusercontent.com/u/267197806?v=4&s=200" width="100px;" alt="disti-setiawati"/><br>
-        <sub><b>disti setiawati</b></sub>
-      </a><br>
-      <sub>240160221009</sub>
-    </td>
-    <td align="center">
       <a href="https://github.com/cinta-rahmia-yulianti">
         <img src="https://avatars.githubusercontent.com/u/267217187?v=4&s=200" width="100px;" alt="cinta-rahmia-yulianti"/><br>
         <sub><b>Cinta Rahmia Yulianti</b></sub>
       </a><br>
       <sub>240160221005</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/disti-setiawati">
+        <img src="https://avatars.githubusercontent.com/u/267197806?v=4&s=200" width="100px;" alt="disti-setiawati"/><br>
+        <sub><b>disti setiawati</b></sub>
+      </a><br>
+      <sub>240160221009</sub>
     </td>
     <td align="center">
       <a href="https://github.com/sutiawan19">
@@ -96,18 +96,18 @@ Pull Request yang belum memenuhi ketentuan tidak di-merge; bot menyertakan alasa
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/lintang-azzahra-govarana">
-        <img src="https://avatars.githubusercontent.com/u/267195942?v=4&s=200" width="100px;" alt="lintang-azzahra-govarana"/><br>
-        <sub><b>lintang-azzahra-govarana</b></sub>
-      </a><br>
-      <sub>240160221021</sub>
-    </td>
-    <td align="center">
       <a href="https://github.com/PutriIndraa">
         <img src="https://avatars.githubusercontent.com/u/272703313?v=4&s=200" width="100px;" alt="PutriIndraa"/><br>
         <sub><b>Putri Indra Lestari Aryanto</b></sub>
       </a><br>
       <sub>240160221034</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/lintang-azzahra-govarana">
+        <img src="https://avatars.githubusercontent.com/u/267195942?v=4&s=200" width="100px;" alt="lintang-azzahra-govarana"/><br>
+        <sub><b>lintang-azzahra-govarana</b></sub>
+      </a><br>
+      <sub>240160221021</sub>
     </td>
     <td align="center">
       <a href="https://github.com/athiyya-salsabilahermawan">
@@ -126,18 +126,18 @@ Pull Request yang belum memenuhi ketentuan tidak di-merge; bot menyertakan alasa
       <sub>240160221037</sub>
     </td>
     <td align="center">
-      <a href="https://github.com/kikan-khairani">
-        <img src="https://avatars.githubusercontent.com/u/267250644?v=4&s=200" width="100px;" alt="kikan-khairani"/><br>
-        <sub><b>kikan-khairani</b></sub>
-      </a><br>
-      <sub>240160221019</sub>
-    </td>
-    <td align="center">
       <a href="https://github.com/SalwaAnandaR">
         <img src="https://avatars.githubusercontent.com/u/123434713?v=4&s=200" width="100px;" alt="SalwaAnandaR"/><br>
         <sub><b>Salwa_annd</b></sub>
       </a><br>
       <sub>240160221043</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/kikan-khairani">
+        <img src="https://avatars.githubusercontent.com/u/267250644?v=4&s=200" width="100px;" alt="kikan-khairani"/><br>
+        <sub><b>kikan-khairani</b></sub>
+      </a><br>
+      <sub>240160221019</sub>
     </td>
   </tr>
   <tr>
@@ -222,14 +222,14 @@ Pull Request yang belum memenuhi ketentuan tidak di-merge; bot menyertakan alasa
         <img src="https://avatars.githubusercontent.com/u/116453?v=4&s=200" width="100px;" alt="zhilan"/><br>
         <sub><b>zhilan</b></sub>
       </a><br>
-      <sub>240160221055</sub>
+      <sub>240160221035</sub>
     </td>
     <td align="center">
       <a href="https://github.com/fadhlann">
         <img src="https://avatars.githubusercontent.com/u/64852908?v=4&s=200" width="100px;" alt="fadhlann"/><br>
         <sub><b>fadhlann</b></sub>
       </a><br>
-      <sub>240160221055</sub>
+      <sub>240160221035</sub>
     </td>
   </tr>
 </table>
