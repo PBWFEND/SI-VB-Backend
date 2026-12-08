@@ -1,6 +1,11 @@
 
+240160221035
+import "dotenv/config";
+
+main
 import express from "express";
 import bukuRoutes from "./routes/buku.routes";
+import authRoutes from "./routes/auth.routes";
 
 const app = express();
 
@@ -13,6 +18,7 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api/buku", bukuRoutes);
+app.use("/api/auth", authRoutes);
 
 // Handler 404 untuk endpoint yang tidak ditemukan
 app.use((_req, res) => {
