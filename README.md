@@ -73,18 +73,18 @@ Pull Request yang belum memenuhi ketentuan tidak di-merge; bot menyertakan alasa
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/disti-setiawati">
-        <img src="https://avatars.githubusercontent.com/u/267197806?v=4&s=200" width="100px;" alt="disti-setiawati"/><br>
-        <sub><b>disti setiawati</b></sub>
-      </a><br>
-      <sub>240160221009</sub>
-    </td>
-    <td align="center">
       <a href="https://github.com/cinta-rahmia-yulianti">
         <img src="https://avatars.githubusercontent.com/u/267217187?v=4&s=200" width="100px;" alt="cinta-rahmia-yulianti"/><br>
         <sub><b>Cinta Rahmia Yulianti</b></sub>
       </a><br>
       <sub>240160221005</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/disti-setiawati">
+        <img src="https://avatars.githubusercontent.com/u/267197806?v=4&s=200" width="100px;" alt="disti-setiawati"/><br>
+        <sub><b>disti setiawati</b></sub>
+      </a><br>
+      <sub>240160221009</sub>
     </td>
     <td align="center">
       <a href="https://github.com/sutiawan19">
@@ -103,18 +103,18 @@ Pull Request yang belum memenuhi ketentuan tidak di-merge; bot menyertakan alasa
       <sub>240160221034</sub>
     </td>
     <td align="center">
-      <a href="https://github.com/athiyya-salsabilahermawan">
-        <img src="https://avatars.githubusercontent.com/u/267239502?v=4&s=200" width="100px;" alt="athiyya-salsabilahermawan"/><br>
-        <sub><b>Athiyya Salsabila Hermawan</b></sub>
-      </a><br>
-      <sub>240160221053</sub>
-    </td>
-    <td align="center">
       <a href="https://github.com/lintang-azzahra-govarana">
         <img src="https://avatars.githubusercontent.com/u/267195942?v=4&s=200" width="100px;" alt="lintang-azzahra-govarana"/><br>
         <sub><b>lintang-azzahra-govarana</b></sub>
       </a><br>
       <sub>240160221021</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/athiyya-salsabilahermawan">
+        <img src="https://avatars.githubusercontent.com/u/267239502?v=4&s=200" width="100px;" alt="athiyya-salsabilahermawan"/><br>
+        <sub><b>Athiyya Salsabila Hermawan</b></sub>
+      </a><br>
+      <sub>240160221053</sub>
     </td>
   </tr>
   <tr>
@@ -125,22 +125,6 @@ Pull Request yang belum memenuhi ketentuan tidak di-merge; bot menyertakan alasa
       </a><br>
       <sub>240160221037</sub>
     </td>
-    <td align="center">
-      <a href="https://github.com/restydf">
-        <img src="https://avatars.githubusercontent.com/u/267249480?v=4&s=200" width="100px;" alt="restydf"/><br>
-        <sub><b>restydf</b></sub>
-      </a><br>
-      <sub>240160221039</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/fadhlanmahdan195-a11y">
-        <img src="https://avatars.githubusercontent.com/u/276230064?v=4&s=200" width="100px;" alt="fadhlanmahdan195-a11y"/><br>
-        <sub><b>Fadhlann</b></sub>
-      </a><br>
-      <sub>240160221012</sub>
-    </td>
-  </tr>
-  <tr>
     <td align="center">
       <a href="https://github.com/SalwaAnandaR">
         <img src="https://avatars.githubusercontent.com/u/123434713?v=4&s=200" width="100px;" alt="SalwaAnandaR"/><br>
@@ -155,12 +139,51 @@ Pull Request yang belum memenuhi ketentuan tidak di-merge; bot menyertakan alasa
       </a><br>
       <sub>240160221019</sub>
     </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/restydf">
+        <img src="https://avatars.githubusercontent.com/u/267249480?v=4&s=200" width="100px;" alt="restydf"/><br>
+        <sub><b>restydf</b></sub>
+      </a><br>
+      <sub>240160221039</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/Rasya-Putri-R91006">
+        <img src="https://avatars.githubusercontent.com/u/241899806?v=4&s=200" width="100px;" alt="Rasya-Putri-R91006"/><br>
+        <sub><b>Rasya Putri Ramadhani</b></sub>
+      </a><br>
+      <sub>240160221055</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/fadhlanmahdan195-a11y">
+        <img src="https://avatars.githubusercontent.com/u/276230064?v=4&s=200" width="100px;" alt="fadhlanmahdan195-a11y"/><br>
+        <sub><b>Fadhlann</b></sub>
+      </a><br>
+      <sub>240160221012</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/aprilliana-fratiwi">
+        <img src="https://avatars.githubusercontent.com/u/267216818?v=4&s=200" width="100px;" alt="aprilliana-fratiwi"/><br>
+        <sub><b>aprilliana-fratiwi</b></sub>
+      </a><br>
+      <sub>240160221004</sub>
+    </td>
     <td align="center">
       <a href="https://github.com/indri-rahmalia">
         <img src="https://avatars.githubusercontent.com/u/267192847?v=4&s=200" width="100px;" alt="indri-rahmalia"/><br>
         <sub><b>240160221017_indri rahmalia</b></sub>
       </a><br>
-      <sub>Mahasiswa</sub>
+      <sub>240160221017</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/IlyasNuryandra17">
+        <img src="https://avatars.githubusercontent.com/u/267253770?v=4&s=200" width="100px;" alt="IlyasNuryandra17"/><br>
+        <sub><b>Ilyas Nuryandra</b></sub>
+      </a><br>
+      <sub>240160221015</sub>
     </td>
   </tr>
   <tr>
@@ -172,34 +195,41 @@ Pull Request yang belum memenuhi ketentuan tidak di-merge; bot menyertakan alasa
       <sub>240160221045</sub>
     </td>
     <td align="center">
+      <a href="https://github.com/ZhilanMaulana">
+        <img src="https://avatars.githubusercontent.com/u/267253846?v=4&s=200" width="100px;" alt="ZhilanMaulana"/><br>
+        <sub><b>Zhilan</b></sub>
+      </a><br>
+      <sub>240160221049</sub>
+    </td>
+    <td align="center">
       <a href="https://github.com/kurniaa24">
         <img src="https://avatars.githubusercontent.com/u/253038516?v=4&s=200" width="100px;" alt="kurniaa24"/><br>
         <sub><b>kurniaa24</b></sub>
       </a><br>
       <sub>240160221025</sub>
     </td>
-    <td align="center">
-      <a href="https://github.com/aprilliana-fratiwi">
-        <img src="https://avatars.githubusercontent.com/u/267216818?v=4&s=200" width="100px;" alt="aprilliana-fratiwi"/><br>
-        <sub><b>aprilliana-fratiwi</b></sub>
-      </a><br>
-      <sub>240160221004</sub>
-    </td>
   </tr>
   <tr>
     <td align="center">
-      <a href="https://github.com/Rasya-Putri-R91006">
-        <img src="https://avatars.githubusercontent.com/u/241899806?v=4&s=200" width="100px;" alt="Rasya-Putri-R91006"/><br>
-        <sub><b>Rasya Putri Ramadhani</b></sub>
+      <a href="https://github.com/RIFQIE12">
+        <img src="https://avatars.githubusercontent.com/u/277627480?v=4&s=200" width="100px;" alt="RIFQIE12"/><br>
+        <sub><b>RIFQIE12</b></sub>
       </a><br>
-      <sub>240160221055</sub>
+      <sub>240160221027</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/zhilan">
+        <img src="https://avatars.githubusercontent.com/u/116453?v=4&s=200" width="100px;" alt="zhilan"/><br>
+        <sub><b>zhilan</b></sub>
+      </a><br>
+      <sub>240160221035</sub>
     </td>
     <td align="center">
       <a href="https://github.com/fadhlann">
         <img src="https://avatars.githubusercontent.com/u/64852908?v=4&s=200" width="100px;" alt="fadhlann"/><br>
         <sub><b>fadhlann</b></sub>
       </a><br>
-      <sub>240160221021</sub>
+      <sub>240160221035</sub>
     </td>
   </tr>
 </table>
