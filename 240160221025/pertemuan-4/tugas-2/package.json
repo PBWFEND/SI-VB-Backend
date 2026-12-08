@@ -1,0 +1,16 @@
+{
+  "name": "tugas-2-express",
+  "version": "1.0.0",
+  "description": "REST Endpoint dengan Express.js untuk resource buku",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": ["express", "rest", "api"],
+  "author": "muhamad kurnia",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
