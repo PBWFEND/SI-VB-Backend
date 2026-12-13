@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "noEmit": false
+  },
+  "include": [
+    "server.ts",
+    "app.ts",
+    "client.ts",
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "scripts",
+    "prisma",
+    "test-*.ts",
+    "openapi-client.ts",
+    "prisma7.config.ts"
+  ]
+}
