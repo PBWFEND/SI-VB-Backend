@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+
+# Tetap sertakan contoh konfigurasi
+!.env.example
+
+# Database SQLite
+*.db
+*.db-journal
+
+# Logs
+*.log
+
+# Generated files
+dist/
+coverage/
+prisma/generated/
+
+# Operating system
+.DS_Store
+Thumbs.db
