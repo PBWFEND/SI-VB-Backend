@@ -17,3 +17,13 @@ model Peralatan {
 
   @@map("peralatan")
 }
+
+model Pengguna {
+  id           Int      @id @default(autoincrement())
+  nama         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("pengguna")
+}

@@ -134,3 +134,87 @@ Bukti data permanen: setelah server dimatikan dan dijalankan ulang, GET /peralat
 ## Catatan Git
 
 File `.env`, `node_modules`, file `.db`, dan folder `prisma/generated` tidak ikut di-commit. Migration di `prisma/migrations` ikut di-commit supaya database bisa dibuat ulang di komputer lain.
+
+## Authentication (Pertemuan 9)
+
+Project ini ditambah endpoint register dan login. Password tidak pernah disimpan atau dikirim kembali. Yang disimpan hanya hash scrypt dengan salt acak.
+
+### Endpoint
+
+| Method | Endpoint | Fungsi | Status |
+|:--|:--|:--|:--|
+| POST | /auth/register | Membuat akun | 201 / 400 / 409 |
+| POST | /auth/login | Memverifikasi email dan password | 200 / 400 / 401 |
+
+Arti status: 201 akun dibuat, 400 input tidak valid, 401 kredensial tidak sesuai, 409 email sudah terdaftar.
+
+### Model dan penyimpanan password
+
+Tabel `pengguna`: id, nama, email (unik), passwordHash, createdAt.
+
+- Format hash: `scrypt$<salt-hex>$<derivedKey-hex>`. Salt acak 16 byte dibuat per akun, derived key 64 byte.
+- Saat login, derived key dihitung ulang dengan salt tersimpan, lalu dibandingkan dengan `timingSafeEqual`.
+- Email disimpan huruf kecil. Keunikan dijaga oleh unique constraint database, jadi dua request register bersamaan tidak bisa membuat dua akun dengan email yang sama (hasilnya 409).
+- Response hanya berisi id, nama, email, dan createdAt.
+- Email tidak terdaftar dan password salah sama-sama dijawab 401 dengan pesan yang sama. Saat email tidak ditemukan, server tetap menghitung hash pembanding supaya waktu respons tidak membedakan keduanya.
+
+### Aturan validasi
+
+| Field | Register | Login |
+|:--|:--|:--|
+| nama | teks, 1 sampai 100 karakter | tidak dipakai |
+| email | teks, format email valid, maksimal 254 karakter | sama dengan register |
+| password | teks, 8 sampai 128 karakter | teks, 1 sampai 128 karakter (panjang minimum tidak diperiksa agar password salah tetap dijawab 401) |
+
+### Contoh request (curl)
+
+macOS, Linux, atau Git Bash:
+
+```
+curl -i -X POST http://localhost:3008/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"nama":"Ayu Lestari","email":"ayu@example.test","password":"password-kuat-123"}'
+
+curl -i -X POST http://localhost:3008/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ayu@example.test","password":"password-kuat-123"}'
+
+curl -i -X POST http://localhost:3008/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ayu@example.test","password":"salah-password"}'
+```
+
+Windows PowerShell (pakai `curl.exe`, JSON dikirim lewat pipe):
+
+```
+'{"nama":"Ayu Lestari","email":"ayu@example.test","password":"password-kuat-123"}' | curl.exe -i -X POST http://localhost:3008/auth/register -H "Content-Type: application/json" -d "@-"
+'{"email":"ayu@example.test","password":"password-kuat-123"}' | curl.exe -i -X POST http://localhost:3008/auth/login -H "Content-Type: application/json" -d "@-"
+'{"email":"ayu@example.test","password":"salah-password"}' | curl.exe -i -X POST http://localhost:3008/auth/login -H "Content-Type: application/json" -d "@-"
+```
+
+### Hasil pengujian authentication
+
+Pengujian dilakukan dengan skrip PowerShell (Invoke-WebRequest) ke server yang sedang berjalan.
+
+| No | Request | Status |
+|:--|:--|:--|
+| 1 | POST /auth/register data lengkap | 201 |
+| 2 | POST /auth/register akun kedua dengan password yang sama | 201 |
+| 3 | POST /auth/register email sama (huruf besar) | 409 |
+| 4 | POST /auth/register nama kosong, email salah, password pendek | 400 |
+| 5 | POST /auth/register password bertipe angka | 400 |
+| 6 | POST /auth/register body berupa array | 400 |
+| 7 | POST /auth/register JSON rusak | 400 |
+| 8 | POST /auth/login kredensial benar | 200 |
+| 9 | POST /auth/login email huruf besar | 200 |
+| 10 | POST /auth/login password salah | 401 |
+| 11 | POST /auth/login email tidak terdaftar | 401 |
+| 12 | POST /auth/login tanpa password | 400 |
+| 13 | POST /auth/login password pendek yang salah | 401 |
+| 14 | GET /peralatan (fitur lama tetap jalan) | 200 |
+
+Bukti hash: kolom `passwordHash` berisi `scrypt$salt$derivedKey`, bukan password asli. Dua akun dengan password yang sama menghasilkan hash yang berbeda karena salt acak.
+
+### Batasan
+
+Belum ada session atau JWT (materi Pertemuan 10), belum ada rate limiting, verifikasi email, atau reset password. Endpoint `/peralatan` belum dilindungi login.
