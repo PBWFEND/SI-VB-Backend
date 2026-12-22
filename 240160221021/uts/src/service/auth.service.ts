@@ -18,6 +18,7 @@ type ProfilPublik = {
   id: number;
   nama: string;
   email: string;
+  role: string;
   createdAt: Date;
 };
 
@@ -62,11 +63,18 @@ export const buatAkun = async ({ nama, email, password }: DataRegister): Promise
   const passwordHash = await hashPassword(password);
   return prisma.pengguna.create({
     data: { nama, email, passwordHash },
-    select: { id: true, nama: true, email: true, createdAt: true },
+    select: { id: true, nama: true, email: true, role: true, createdAt: true },
   });
 };
 
 // Mengembalikan profil bila email ditemukan dan password cocok, selain itu null
+export const ambilProfil = async (id: number): Promise<ProfilPublik | null> => {
+  return prisma.pengguna.findUnique({
+    where: { id },
+    select: { id: true, nama: true, email: true, role: true, createdAt: true },
+  });
+};
+
 export const autentikasi = async (email: string, password: string): Promise<ProfilPublik | null> => {
   const pengguna = await prisma.pengguna.findUnique({ where: { email } });
 
@@ -81,6 +89,7 @@ export const autentikasi = async (email: string, password: string): Promise<Prof
     id: pengguna.id,
     nama: pengguna.nama,
     email: pengguna.email,
+    role: pengguna.role,
     createdAt: pengguna.createdAt,
   };
 };

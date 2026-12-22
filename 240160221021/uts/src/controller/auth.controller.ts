@@ -4,7 +4,8 @@
  */
 
 import type { Request, Response } from "express";
-import { autentikasi, buatAkun } from "../service/auth.service.ts";
+import { ambilProfil, autentikasi, buatAkun } from "../service/auth.service.ts";
+import { buatToken } from "../service/token.service.ts";
 
 const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAKS_EMAIL = 254;
@@ -77,6 +78,7 @@ export const handlerRegister = async (request: Request, response: Response) => {
   tambahBila(errors, cekNama(body.nama));
   tambahBila(errors, cekEmail(body.email));
   tambahBila(errors, cekPasswordBaru(body.password));
+  if (Object.hasOwn(body, "role")) errors.push("Field role tidak boleh dikirim");
   if (errors.length > 0) return sendError(response, 400, "Validasi gagal", errors);
 
   const { nama, email, password } = body;
@@ -97,6 +99,12 @@ export const handlerRegister = async (request: Request, response: Response) => {
   }
 };
 
+export const handlerProfilSaya = async (_request: Request, response: Response) => {
+  const akun = await ambilProfil(response.locals.klaim.sub);
+  if (!akun) return sendError(response, 404, "Pengguna tidak ditemukan");
+  return sendSuccess(response, 200, "Profil berhasil diambil", akun);
+};
+
 export const handlerLogin = async (request: Request, response: Response) => {
   const body = bacaObjek(request.body);
   if (!body) return sendError(response, 400, "Validasi gagal", ["Body harus berupa object JSON"]);
@@ -115,5 +123,6 @@ export const handlerLogin = async (request: Request, response: Response) => {
   // Email tidak ditemukan dan password salah dijawab sama persis supaya tidak membocorkan akun
   if (!akun) return sendError(response, 401, "Email atau password tidak sesuai");
 
-  return sendSuccess(response, 200, "Login berhasil", akun);
+  const token = buatToken({ sub: akun.id, role: akun.role });
+  return sendSuccess(response, 200, "Login berhasil", { ...akun, token });
 };

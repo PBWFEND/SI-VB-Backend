@@ -217,4 +217,53 @@ Bukti hash: kolom `passwordHash` berisi `scrypt$salt$derivedKey`, bukan password
 
 ### Batasan
 
-Belum ada session atau JWT (materi Pertemuan 10), belum ada rate limiting, verifikasi email, atau reset password. Endpoint `/peralatan` belum dilindungi login.
+Kondisi pada Pertemuan 9. JWT dan role ditambahkan pada Pertemuan 10 (lihat di bawah). Belum ada rate limiting, verifikasi email, atau reset password.
+
+## Authorization (Pertemuan 10)
+
+Login menerbitkan access token JWT berisi `sub` dan `role`. Semua endpoint `/peralatan` wajib memakai header `Authorization: Bearer <token>`, termasuk untuk contoh curl peralatan di atas.
+
+| Endpoint | mahasiswa | staf | Tanpa token |
+|:--|:--|:--|:--|
+| GET /auth/me | 200 | 200 | 401 |
+| GET /peralatan dan /peralatan/:id | 200 | 200 | 401 |
+| POST /peralatan | 403 | 201 | 401 |
+| PATCH /peralatan/:id | 403 | 200 | 401 |
+| DELETE /peralatan/:id | 403 | 204 | 401 |
+
+Registrasi publik selalu memberi role `mahasiswa` dan menolak field `role` (400). Role `staf` diberikan secara lokal, lalu login ulang:
+
+    node --experimental-strip-types set-role.ts email@contoh.test staf
+
+### Menjalankan
+
+    npm install
+    npx prisma migrate dev
+    npx prisma generate
+    node buat-secret.mjs
+    npm start
+
+`JWT_SECRET` (minimal 32 byte) dan `JWT_EXPIRES_IN` dibaca dari `.env` yang tidak di-commit.
+
+### Pengujian
+
+    node --experimental-strip-types uji-p10.ts
+
+Hasil: 20 dari 20 skenario lolos.
+
+| No | Skenario | Status |
+|:--|:--|:--|
+| 1 | Register dengan field role | 400 |
+| 2, 3 | Register dua akun | 201 |
+| 4 | Login password salah | 401 |
+| 5, 6 | Login mahasiswa dan staf | 200 |
+| 7 | GET /auth/me dengan token | 200 |
+| 8, 9 | GET /auth/me dan /peralatan tanpa token | 401 |
+| 10 | GET /peralatan token mahasiswa | 200 |
+| 11 sampai 14 | Signature diubah, payload diubah, token kedaluwarsa, secret lain | 401 |
+| 15, 17, 19 | POST, PATCH, DELETE oleh mahasiswa | 403 |
+| 16, 18, 20 | POST, PATCH, DELETE oleh staf | 201, 200, 204 |
+
+### Batasan
+
+Role dibaca dari token, jadi pencabutan role baru berlaku setelah token kedaluwarsa (bawaan 15 menit). Belum ada refresh token, pencabutan token, atau rate limiting.

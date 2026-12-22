@@ -31,6 +31,7 @@ app.get("/", (_request: Request, response: Response) => {
         "GET /health",
         "POST /auth/register",
         "POST /auth/login",
+        "GET /auth/me",
         "GET /peralatan",
         "GET /peralatan/:id",
         "POST /peralatan",
