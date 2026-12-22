@@ -1,0 +1,31 @@
+/**
+ * Pertemuan 14 — Kelas error aplikasi.
+ * Instruksi 3: kode error tetap didefinisikan, tetapi enum dokumen diubah
+ * menjadi INTERNAL. Implementasi error handler tetap mengirim kode asli agar
+ * ketidaksesuaian kontrak terlihat saat client memvalidasi.
+ */
+
+export type KodeError = "VALIDATION_ERROR" | "NOT_FOUND" | "CONFLICT" | "INTERNAL";
+
+export class AppError extends Error {
+  readonly statusCode: number;
+  readonly code: KodeError;
+  readonly details?: unknown;
+
+  constructor(pesan: string, statusCode: number, code: KodeError, details?: unknown) {
+    super(pesan);
+    this.name = "AppError";
+    this.statusCode = statusCode;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+export const validationError = (details: unknown, pesan = "Data tidak valid"): AppError =>
+  new AppError(pesan, 400, "VALIDATION_ERROR", details);
+
+export const notFoundError = (pesan = "Resource tidak ditemukan"): AppError =>
+  new AppError(pesan, 404, "NOT_FOUND");
+
+export const conflictError = (pesan = "Data sudah ada"): AppError =>
+  new AppError(pesan, 409, "CONFLICT");
