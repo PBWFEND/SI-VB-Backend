@@ -1,0 +1,94 @@
+openapi: 3.0.3
+info:
+  title: API Sistem Informasi Absensi Organisasi
+  version: 1.0.0
+  description: API untuk autentikasi pengguna dan pengelolaan data absensi organisasi.
+servers:
+  - url: http://localhost:3008
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    AbsensiInput:
+      type: object
+      required: [namaAnggota, tanggal, status]
+      properties:
+        namaAnggota: { type: string, example: Rifqie }
+        tanggal: { type: string, format: date, example: "2026-12-22" }
+        status: { type: string, enum: [HADIR, IZIN, SAKIT, ALPA] }
+        keterangan: { type: string, example: Hadir tepat waktu }
+paths:
+  /health:
+    get:
+      summary: Memeriksa status API
+      responses:
+        "200": { description: API aktif }
+  /auth/register:
+    post:
+      summary: Registrasi anggota
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nama, email, password]
+              properties:
+                nama: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        "201": { description: Registrasi berhasil }
+        "400": { description: Validasi gagal }
+  /auth/login:
+    post:
+      summary: Login dan mendapatkan JWT
+      responses:
+        "200": { description: Login berhasil }
+        "401": { description: Kredensial salah }
+  /absensi:
+    get:
+      summary: Melihat seluruh absensi
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Daftar absensi }
+        "401": { description: Token tidak valid }
+    post:
+      summary: Membuat absensi (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AbsensiInput" }
+      responses:
+        "201": { description: Absensi dibuat }
+        "400": { description: Validasi gagal }
+        "403": { description: Bukan admin }
+  /absensi/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Melihat detail absensi
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Detail absensi }
+        "404": { description: Data tidak ditemukan }
+    patch:
+      summary: Memperbarui absensi (admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Data diperbarui }
+        "403": { description: Bukan admin }
+    delete:
+      summary: Menghapus absensi (admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Data dihapus }
+        "404": { description: Data tidak ditemukan }
