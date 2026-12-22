@@ -15,13 +15,16 @@ import {
 
 import { autentikasiWajib, periksaRole } from "../middleware/auth.middleware.ts";
 
+import { pembatasiTulis } from "../middleware/security.middleware.ts";
+import { validasiQueryPeralatan } from "../middleware/validation.middleware.ts";
+
 const peralatanRoutes = Router();
 
 peralatanRoutes.use(autentikasiWajib);
 
-peralatanRoutes.get("/", handlerDaftarPeralatan);
+peralatanRoutes.get("/", validasiQueryPeralatan, handlerDaftarPeralatan);
 peralatanRoutes.get("/:id", handlerDetailPeralatan);
-peralatanRoutes.post("/", periksaRole("staf"), handlerCreatePeralatan);
+peralatanRoutes.post("/", periksaRole("staf"), pembatasiTulis, handlerCreatePeralatan);
 peralatanRoutes.patch("/:id", periksaRole("staf"), handlerPatchPeralatan);
 peralatanRoutes.delete("/:id", periksaRole("staf"), handlerDeletePeralatan);
 

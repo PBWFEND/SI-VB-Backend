@@ -1,6 +1,9 @@
 import jwt from "jsonwebtoken";
 import type { AddressInfo } from "node:net";
-import { app, prisma } from "./app.ts";
+process.env.RATE_LIMIT_MAX = "1000";
+process.env.RATE_LIMIT_AUTH_MAX = "1000";
+process.env.RATE_LIMIT_TULIS_MAX = "1000";
+const { app, prisma } = await import("./app.ts");
 
 const server = app.listen(0);
 await new Promise((resolve) => server.once("listening", resolve));

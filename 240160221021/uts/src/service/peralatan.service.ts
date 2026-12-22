@@ -27,10 +27,13 @@ export const buatPeralatan = async (data: DataPeralatan) => {
   });
 };
 
-export const ambilDaftarPeralatan = async (filter?: { kondisi?: string }) => {
+export const ambilDaftarPeralatan = async (filter?: { kondisi?: string; nama?: string; minJumlah?: number }) => {
   return prisma.peralatan.findMany({
     where: {
       ...(filter?.kondisi !== undefined && { kondisi: filter.kondisi }),
+      // Nilai dikirim Prisma sebagai parameter, bukan digabung ke teks SQL
+      ...(filter?.nama !== undefined && { nama: { contains: filter.nama } }),
+      ...(filter?.minJumlah !== undefined && { jumlah: { gte: filter.minJumlah } }),
     },
     orderBy: { nama: "asc" },
   });

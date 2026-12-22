@@ -8,12 +8,19 @@ import express, { type NextFunction, type Request, type Response } from "express
 export { prisma } from "./client.ts";
 import { peralatanRoutes } from "./src/routes/peralatan.routes.ts";
 import { authRoutes } from "./src/routes/auth.routes.ts";
+import { beriRequestId, corsTerbatas, pembatasiRequest, securityHeaders } from "./src/middleware/security.middleware.ts";
 
 const app = express();
 app.disable("x-powered-by");
 
+// Pertemuan 11: dipasang paling awal agar respons 404, 429, dan 500 ikut terlindungi
+app.use(beriRequestId);
+app.use(securityHeaders);
+app.use(corsTerbatas);
+
 // Parser JSON harus didaftarkan SEBELUM route yang membaca request.body
-app.use(express.json());
+app.use(pembatasiRequest);
+app.use(express.json({ limit: "100kb" }));
 
 // Middleware logger: mencatat method dan alamat, bukan isi body, supaya password tidak tercatat
 app.use((request: Request, _response: Response, next: NextFunction) => {
@@ -63,7 +70,11 @@ app.use((error: unknown, _request: Request, response: Response, _next: NextFunct
     response.status(400).json({ success: false, message: "Format JSON tidak valid" });
     return;
   }
-  console.error("Kesalahan aplikasi:", error instanceof Error ? error.message : error);
+  if (typeof error === "object" && error !== null && "type" in error && error.type === "entity.too.large") {
+    response.status(413).json({ success: false, message: "Ukuran body melebihi batas" });
+    return;
+  }
+  console.error(`[${response.locals.requestId}] Kesalahan aplikasi:`, error instanceof Error ? error.message : error);
   // Jangan bocorkan detail error ke client
   response.status(500).json({ success: false, message: "Terjadi kesalahan pada server" });
 });

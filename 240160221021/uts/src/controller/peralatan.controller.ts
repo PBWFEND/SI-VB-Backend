@@ -21,9 +21,9 @@ const sendError = (response: Response, statusCode: number, message: string, deta
 
 // Gerbang typeof: id dari URL hanya diterima bila berupa string bilangan bulat positif
 const bacaIdDariUrl = (idRaw: string | string[] | undefined): number | null => {
-  if (typeof idRaw !== "string") return null;
+  if (typeof idRaw !== "string" || !/^\d+$/.test(idRaw)) return null;
   const id = Number(idRaw);
-  if (!Number.isInteger(id) || id < 1) return null;
+  if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) return null;
   return id;
 };
 
@@ -36,6 +36,7 @@ const isDuplikat = (error: unknown): boolean => {
 
 const cekNama = (nilai: unknown): string | null => {
   if (typeof nilai !== "string" || nilai.trim() === "") return "Field nama wajib diisi dengan teks";
+  if (nilai.trim().length < 3) return "Field nama minimal 3 karakter";
   if (nilai.trim().length > 100) return "Field nama maksimal 100 karakter";
   return null;
 };
@@ -66,9 +67,15 @@ const tambahBila = (errors: string[], pesan: string | null) => {
   if (pesan !== null) errors.push(pesan);
 };
 
+// Field di luar kontrak (termasuk id) ditolak, tidak diabaikan diam-diam
+const cekFieldAsing = (body: Record<string, unknown>): string[] =>
+  Object.keys(body)
+    .filter((kunci) => !["nama", "kode", "kondisi", "jumlah"].includes(kunci))
+    .map((kunci) => `Field ${kunci} tidak dikenal`);
+
 // Validasi body POST: nama, kode, kondisi wajib; jumlah opsional. Semua error dikumpulkan dulu.
 const validasiCreate = (body: Record<string, unknown>): string[] => {
-  const errors: string[] = [];
+  const errors: string[] = cekFieldAsing(body);
   const { nama, kode, kondisi, jumlah } = body;
 
   tambahBila(errors, cekNama(nama));
@@ -81,7 +88,7 @@ const validasiCreate = (body: Record<string, unknown>): string[] => {
 
 // Validasi body PATCH: semua field opsional, tetapi bila dikirim harus valid
 const validasiPatch = (body: Record<string, unknown>): string[] => {
-  const errors: string[] = [];
+  const errors: string[] = cekFieldAsing(body);
   const { nama, kode, kondisi, jumlah } = body;
 
   if (nama !== undefined) tambahBila(errors, cekNama(nama));
@@ -106,19 +113,8 @@ const susunDataPatch = (body: Record<string, unknown>) => {
   return data;
 };
 
-export const handlerDaftarPeralatan = async (request: Request, response: Response) => {
-  const { kondisi } = request.query;
-
-  // Filter ?kondisi= juga divalidasi terhadap daftar enum
-  if (kondisi !== undefined && cekKondisi(kondisi) !== null) {
-    return sendError(response, 400, "Query tidak valid", [
-      `Query kondisi harus salah satu dari: ${KONDISI_VALID.join(", ")}`,
-    ]);
-  }
-
-  const data = await peralatanService.ambilDaftarPeralatan({
-    ...(typeof kondisi === "string" && { kondisi }),
-  });
+export const handlerDaftarPeralatan = async (_request: Request, response: Response) => {
+  const data = await peralatanService.ambilDaftarPeralatan(response.locals.filter);
 
   return sendSuccess(response, 200, "Daftar peralatan berhasil diambil", { total: data.length, data });
 };

@@ -4,13 +4,14 @@
  */
 
 import { Router } from "express";
+import { pembatasiAuth } from "../middleware/security.middleware.ts";
 import { autentikasiWajib } from "../middleware/auth.middleware.ts";
 import { handlerLogin, handlerProfilSaya, handlerRegister } from "../controller/auth.controller.ts";
 
 const authRoutes = Router();
 
-authRoutes.post("/register", handlerRegister);
-authRoutes.post("/login", handlerLogin);
+authRoutes.post("/register", pembatasiAuth, handlerRegister);
+authRoutes.post("/login", pembatasiAuth, handlerLogin);
 authRoutes.get("/me", autentikasiWajib, handlerProfilSaya);
 
 export { authRoutes };

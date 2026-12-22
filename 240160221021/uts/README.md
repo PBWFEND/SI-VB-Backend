@@ -266,4 +266,31 @@ Hasil: 20 dari 20 skenario lolos.
 
 ### Batasan
 
-Role dibaca dari token, jadi pencabutan role baru berlaku setelah token kedaluwarsa (bawaan 15 menit). Belum ada refresh token, pencabutan token, atau rate limiting.
+Role dibaca dari token, jadi pencabutan role baru berlaku setelah token kedaluwarsa (bawaan 15 menit). Belum ada refresh token atau pencabutan token. Rate limiting ditambahkan pada Pertemuan 11.
+
+## Keamanan API (Pertemuan 11)
+
+Menjalankan: npm install, npx prisma migrate dev, npx prisma generate, npm start. Variabel baru ada di .env.example.
+
+### Security checklist
+
+| Item | Risiko yang dicegah | Konfigurasi | Bukti (PowerShell) |
+|:--|:--|:--|:--|
+| Validasi body | Data di luar kontrak | controller, nama 3-100, field asing ditolak | POST /peralatan nama 2 huruf: 400 |
+| Validasi query dan id | Error database, nilai tak terduga | validation.middleware.ts | curl.exe -i http://localhost:3008/peralatan?minJumlah=abc : 400 |
+| Query terparameterisasi | SQL injection | Prisma Client, tanpa queryRawUnsafe | nama berisi ' OR '1'='1 : total 0 |
+| Authentication dan role | Akses tanpa izin | JWT, periksaRole | curl.exe -i http://localhost:3008/peralatan : 401 |
+| Security header | Sniffing, clickjacking | helmet | curl.exe -i http://localhost:3008/health |
+| CORS terbatas | Situs lain membaca response | CORS_ORIGIN | curl.exe -i -H "Origin: https://evil.test" http://localhost:3008/health : tanpa Access-Control-Allow-Origin |
+| Rate limiting | Tebak password, banjir request | global 20/15 detik, auth 5/menit, tambah data 5/menit | 1..26 \| % { curl.exe -s -o NUL -w "%{http_code} " http://localhost:3008/health } : berakhir 429 |
+| Batas body | Memori habis | 100kb | body lebih dari 100kb: 413 |
+| Error tanpa detail | Kebocoran informasi | error handler terpusat, X-Request-Id | JSON rusak: 400 tanpa stack trace |
+| Secret | Kredensial bocor | .env diabaikan Git | git check-ignore .env |
+
+### Hasil pengujian
+
+Perintah: node --experimental-strip-types uji-p11.ts (23 dari 23 lolos) dan uji-p10.ts (20 dari 20 lolos). Uji memakai batas laju kecil yang diatur di dalam skrip.
+
+### Batasan
+
+Hitungan rate limit disimpan di memori satu proses, jadi hilang saat server restart dan tidak dibagi antar instance. Belum ada WAF atau pemantauan keamanan.
