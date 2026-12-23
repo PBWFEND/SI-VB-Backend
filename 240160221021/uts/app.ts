@@ -49,7 +49,7 @@ app.get("/", (_request: Request, response: Response) => {
 
 // Health check: dipakai untuk memastikan server hidup
 app.get("/health", (_request: Request, response: Response) => {
-  response.status(200).json({ success: true, message: "API berjalan", data: { status: "up" } });
+  response.status(200).json({ success: true, message: "API berjalan", data: { status: "up" }, requestId: response.locals.requestId });
 });
 
 // Authentication dan resource peralatan masing-masing punya router sendiri

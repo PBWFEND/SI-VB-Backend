@@ -15,7 +15,7 @@ const MIN_PASSWORD = 8;
 const MAKS_PASSWORD = 128;
 
 const sendSuccess = (response: Response, statusCode: number, message: string, data: unknown) => {
-  return response.status(statusCode).json({ success: true, message, data });
+  return response.status(statusCode).json({ success: true, message, data, requestId: response.locals.requestId });
 };
 
 // Pertemuan 12: tidak menulis response sendiri, cukup melempar AppError

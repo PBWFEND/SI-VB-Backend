@@ -331,3 +331,45 @@ uji-p10.ts 20 lolos, uji-p11.ts 23 lolos, uji-p12.ts 11 lolos.
 ### Batasan
 
 Log hanya ke terminal, belum disimpan terpusat. Redaksi hanya memeriksa nama field.
+
+## Testing REST API (Pertemuan 13)
+
+Test memakai `node:test` dan `node:assert/strict` bawaan Node.js.
+
+    npm install
+    npx prisma generate
+    npm test
+    npm run typecheck
+
+| Berkas | Jenis | Cakupan |
+|:--|:--|:--|
+| tests/unit/validasi.test.ts | Unit | fungsi validasi, tanpa server dan database |
+| tests/integration/peralatan.test.ts | Integrasi | endpoint lewat HTTP pada port acak |
+| tests/helpers.ts | Pendukung | database test, server sementara, pengiriman request |
+
+Test integrasi memakai `prisma/test.db` yang dibuat dari file migration, lalu dihapus setelah selesai. `dev.db` tidak disentuh. Sebelum tiap test, data dan nomor id dikosongkan sehingga hasil tidak bergantung urutan test.
+
+### Endpoint yang diuji
+
+| Endpoint | Kasus positif | Kasus negatif |
+|:--|:--|:--|
+| GET /health | 200 dan requestId | - |
+| GET /peralatan | daftar kosong, filter nama | 400 query salah, 401 tanpa token |
+| GET /peralatan/:id | 200 detail | 400 id bukan bilangan, 404 |
+| POST /peralatan | 201 | 400 data salah, 400 JSON rusak, 409 duplikat, 403 |
+| PATCH /peralatan/:id | 200 | 400 body kosong |
+| DELETE /peralatan/:id | 204 | 404 |
+| GET /tidak-ada | - | 404 |
+
+Kontrak yang diperiksa: status, `code`, `details`, dan `requestId` yang sama dengan header `X-Request-Id`.
+
+### Contoh keluaran
+
+    # tests 30
+    # suites 11
+    # pass 30
+    # fail 0
+
+### Batasan
+
+Test peralatan membuat token langsung, jadi register dan login tidak diuji di sini (diuji oleh uji-p10.ts). Rate limit dilonggarkan selama test dan diuji terpisah oleh uji-p11.ts. Script uji-p10.ts sampai uji-p12.ts masih memakai `dev.db`. Koleksi Postman tidak dibuat.
