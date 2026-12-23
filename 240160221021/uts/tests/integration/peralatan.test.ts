@@ -15,7 +15,7 @@ beforeEach(async () => {
   await api.bersihkan();
 });
 
-const contoh = { nama: "Mikroskop", kode: "LAB-001", kondisi: "baik", jumlah: 5 };
+const contoh = { nama: "Mikroskop", kode: "LAB-001", kondisi: "baik", jumlah: 5, merek: "Olympus" };
 const buat = (data: object = contoh) => api.kirim("POST", "/peralatan", data, api.tokenStaf);
 const ambil = (path: string) => api.kirim("GET", path, undefined, api.tokenStaf);
 

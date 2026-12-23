@@ -8,8 +8,9 @@
     "dev": "node --watch --experimental-strip-types server.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "test": "node --experimental-strip-types --test tests/unit/validasi.test.ts tests/integration/peralatan.test.ts",
-    "typecheck": "tsc --noEmit"
+    "test": "node --experimental-strip-types --test tests/unit/validasi.test.ts tests/unit/dokumen.test.ts tests/integration/peralatan.test.ts tests/integration/integrasi.test.ts",
+    "typecheck": "tsc --noEmit",
+    "client": "node --experimental-strip-types client-demo.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.0",

@@ -373,3 +373,41 @@ Kontrak yang diperiksa: status, `code`, `details`, dan `requestId` yang sama den
 ### Batasan
 
 Test peralatan membuat token langsung, jadi register dan login tidak diuji di sini (diuji oleh uji-p10.ts). Rate limit dilonggarkan selama test dan diuji terpisah oleh uji-p11.ts. Script uji-p10.ts sampai uji-p12.ts masih memakai `dev.db`. Koleksi Postman tidak dibuat.
+
+## Dokumentasi API dan Integrasi Client (Pertemuan 14)
+
+Menjalankan:
+
+    npm install
+    npx prisma migrate deploy
+    npx prisma generate
+    npm start
+
+- Halaman dokumentasi: http://localhost:3008/docs
+- Dokumen OpenAPI 3.1: http://localhost:3008/openapi.json
+- Client demo (server harus sudah menyala): npm run client
+- Test: npm test, lalu npm run typecheck
+
+Dokumen ditulis di src/docs/openapi.ts dan dipakai bersama oleh /openapi.json, /docs, client, dan test. File client demo bernama client-demo.ts karena client.ts sudah dipakai untuk koneksi Prisma.
+
+Field opsional merek (maksimal 50 karakter) ditambahkan pada peralatan lewat migration tambah_merek. Versi API menjadi 1.1.0.
+
+### Keluaran client
+
+    1. Kontrak dibaca: API Peralatan Laboratorium 1.0.0
+    2. GET /health -> 200 OK (sesuai kontrak)
+    3. POST /auth/register -> 201 OK (sesuai kontrak)
+    4. POST /auth/login -> 200 OK (sesuai kontrak)
+    5. GET /peralatan -> 200 OK (sesuai kontrak)
+       total peralatan: 1
+    6. GET /peralatan/999999 -> 404 NOT_FOUND (sesuai kontrak)
+    7. GET /peralatan?minJumlah=abc -> 400 VALIDATION_ERROR (sesuai kontrak)
+    8. POST /peralatan -> 403 FORBIDDEN (sesuai kontrak)
+    9. GET /peralatan -> 401 UNAUTHORIZED (sesuai kontrak)
+    Selesai: semua response sesuai kontrak
+
+Keluaran ini diambil sebelum merek ditambahkan, sehingga versinya masih 1.0.0. Hasil test terbaru: 41 pass, 0 fail.
+
+### Batasan
+
+Pemeriksa skema tidak memeriksa pattern dan format. Dokumen ditulis tangan, sehingga batas nilai harus diubah bersamaan dengan validasi. Test memeriksa response contoh, bukan seluruh batas. Client demo membuat akun uji baru di dev.db setiap dijalankan.

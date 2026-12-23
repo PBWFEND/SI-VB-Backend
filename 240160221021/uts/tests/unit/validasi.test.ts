@@ -69,3 +69,13 @@ describe("bacaIdDariUrl", () => {
     for (const id of ["abc", "0", "99999999999999999999"]) ditolak(() => bacaIdDariUrl(id));
   });
 });
+
+describe("merek", () => {
+  it("opsional dan spasinya dirapikan", () => {
+    assert.equal(validasiDataPeralatan({ ...sah, merek: " Olympus " }).merek, "Olympus");
+  });
+
+  it("menolak merek lebih dari 50 karakter", () => {
+    ditolak(() => validasiDataPeralatan({ ...sah, merek: "a".repeat(51) }), ["Field merek maksimal 50 karakter"]);
+  });
+});

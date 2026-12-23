@@ -11,6 +11,7 @@ type DataPeralatan = {
   kode: string;
   kondisi: string;
   jumlah?: number;
+  merek?: string;
 };
 
 // Input update (PATCH): semua field opsional, hanya yang dikirim yang diubah
@@ -23,6 +24,7 @@ export const buatPeralatan = async (data: DataPeralatan) => {
       kode: data.kode,
       kondisi: data.kondisi,
       ...(data.jumlah !== undefined && { jumlah: data.jumlah }),
+      ...(data.merek !== undefined && { merek: data.merek }),
     },
   });
 };
@@ -52,6 +54,7 @@ export const perbaruiPeralatan = async (id: number, data: PerbaruiPeralatan) => 
       ...(data.kode !== undefined && { kode: data.kode }),
       ...(data.kondisi !== undefined && { kondisi: data.kondisi }),
       ...(data.jumlah !== undefined && { jumlah: data.jumlah }),
+      ...(data.merek !== undefined && { merek: data.merek }),
     },
   });
 };

@@ -14,6 +14,7 @@ model Peralatan {
   kode    String @unique
   kondisi String
   jumlah  Int    @default(1)
+  merek   String?
 
   @@map("peralatan")
 }

@@ -12,6 +12,7 @@ import { corsTerbatas, pembatasiRequest, securityHeaders } from "./src/middlewar
 import { beriRequestId, catatAkses } from "./src/middleware/request-context.middleware.ts";
 import { tanganiTidakDitemukan } from "./src/middleware/not-found.middleware.ts";
 import { errorHandler } from "./src/errors/error-handler.ts";
+import { docsRoutes } from "./src/routes/docs.routes.ts";
 
 const app = express();
 app.disable("x-powered-by");
@@ -55,6 +56,7 @@ app.get("/health", (_request: Request, response: Response) => {
 // Authentication dan resource peralatan masing-masing punya router sendiri
 app.use("/auth", authRoutes);
 app.use("/peralatan", peralatanRoutes);
+app.use(docsRoutes);
 
 // 404 dan error handler terpusat berada paling akhir
 app.use(tanganiTidakDitemukan);

@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import Database from "better-sqlite3";
 
 // Diatur SEBELUM app diimpor, supaya test tidak pernah menyentuh dev.db
-const FILE_DB = "prisma/test.db";
+const FILE_DB = `prisma/test-${process.pid}.db`;
 Object.assign(process.env, {
   NODE_ENV: "test",
   LOG_LEVEL: "error",

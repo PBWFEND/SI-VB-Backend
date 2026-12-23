@@ -5,7 +5,7 @@ const KONDISI_VALID = ["baik", "rusak", "perbaikan"];
 const POLA_KODE = /^[A-Za-z0-9-]{3,20}$/;
 const BATAS_JUMLAH = 10000;
 
-export type DataPeralatan = { nama: string; kode: string; kondisi: string; jumlah?: number };
+export type DataPeralatan = { nama: string; kode: string; kondisi: string; jumlah?: number; merek?: string };
 
 // Gerbang typeof: id dari URL hanya diterima bila berupa bilangan bulat positif
 export const bacaIdDariUrl = (idRaw: string | string[] | undefined): number => {
@@ -42,6 +42,12 @@ const cekJumlah = (nilai: unknown): string | null => {
   return null;
 };
 
+const cekMerek = (nilai: unknown): string | null => {
+  if (typeof nilai !== "string" || nilai.trim() === "") return "Field merek harus berupa teks";
+  if (nilai.trim().length > 50) return "Field merek maksimal 50 karakter";
+  return null;
+};
+
 const bacaObjek = (body: unknown, pesan: string): Record<string, unknown> => {
   const isi = body ?? {};
   if (typeof isi !== "object" || Array.isArray(isi)) throw validationError(["Body harus berupa object JSON"], pesan);
@@ -51,26 +57,27 @@ const bacaObjek = (body: unknown, pesan: string): Record<string, unknown> => {
 // Field di luar kontrak (termasuk id) ditolak, tidak diabaikan diam-diam
 const cekFieldAsing = (body: Record<string, unknown>): string[] =>
   Object.keys(body)
-    .filter((kunci) => !["nama", "kode", "kondisi", "jumlah"].includes(kunci))
+    .filter((kunci) => !["nama", "kode", "kondisi", "jumlah", "merek"].includes(kunci))
     .map((kunci) => `Field ${kunci} tidak dikenal`);
 
 // kode disimpan huruf besar agar "lab-001" dan "LAB-001" dianggap sama
 const susunData = (body: Record<string, unknown>): Partial<DataPeralatan> => {
-  const { nama, kode, kondisi, jumlah } = body;
+  const { nama, kode, kondisi, jumlah, merek } = body;
   return {
     ...(typeof nama === "string" && { nama: nama.trim() }),
     ...(typeof kode === "string" && { kode: kode.trim().toUpperCase() }),
     ...(typeof kondisi === "string" && { kondisi }),
     ...(typeof jumlah === "number" && { jumlah }),
+    ...(typeof merek === "string" && { merek: merek.trim() }),
   };
 };
 
 const periksa = (body: Record<string, unknown>, wajib: boolean, pesan: string) => {
-  const aturan = { nama: cekNama, kode: cekKode, kondisi: cekKondisi, jumlah: cekJumlah };
+  const aturan = { nama: cekNama, kode: cekKode, kondisi: cekKondisi, jumlah: cekJumlah, merek: cekMerek };
   const errors = cekFieldAsing(body);
   for (const [field, cek] of Object.entries(aturan)) {
     // POST: nama, kode, kondisi wajib. jumlah selalu opsional.
-    if (body[field] === undefined && (!wajib || field === "jumlah")) continue;
+    if (body[field] === undefined && (!wajib || field === "jumlah" || field === "merek")) continue;
     const hasil = cek(body[field]);
     if (hasil !== null) errors.push(hasil);
   }
@@ -88,7 +95,7 @@ export const validasiPerubahan = (body: unknown): Partial<DataPeralatan> => {
   periksa(isi, false, "Data perubahan tidak valid");
   const data = susunData(isi);
   if (Object.keys(data).length === 0) {
-    throw validationError(["Kirim minimal satu dari nama, kode, kondisi, atau jumlah"], "Tidak ada field yang diubah");
+    throw validationError(["Kirim minimal satu dari nama, kode, kondisi, jumlah, atau merek"], "Tidak ada field yang diubah");
   }
   return data;
 };
