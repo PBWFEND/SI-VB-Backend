@@ -4,6 +4,7 @@
  */
 
 import type { Request, Response } from "express";
+import { errorDariStatus } from "../errors/app-error.ts";
 import { ambilProfil, autentikasi, buatAkun } from "../service/auth.service.ts";
 import { buatToken } from "../service/token.service.ts";
 
@@ -17,8 +18,9 @@ const sendSuccess = (response: Response, statusCode: number, message: string, da
   return response.status(statusCode).json({ success: true, message, data });
 };
 
-const sendError = (response: Response, statusCode: number, message: string, details?: unknown) => {
-  return response.status(statusCode).json({ success: false, message, ...(details && { details }) });
+// Pertemuan 12: tidak menulis response sendiri, cukup melempar AppError
+const sendError = (_response: Response, statusCode: number, message: string, details?: unknown): never => {
+  throw errorDariStatus(statusCode, message, details);
 };
 
 // Prisma memberi kode P2002 bila email sudah dipakai akun lain

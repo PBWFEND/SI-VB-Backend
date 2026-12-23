@@ -294,3 +294,40 @@ Perintah: node --experimental-strip-types uji-p11.ts (23 dari 23 lolos) dan uji-
 ### Batasan
 
 Hitungan rate limit disimpan di memori satu proses, jadi hilang saat server restart dan tidak dibagi antar instance. Belum ada WAF atau pemantauan keamanan.
+
+## Ketahanan Operasional (Pertemuan 12)
+
+Komponen: AppError (src/errors/app-error.ts), error handler terpusat (src/errors/error-handler.ts),
+logger JSON dengan redaksi (src/logger/logger.ts), X-Request-Id dan durasi (src/middleware/request-context.middleware.ts),
+konfigurasi tervalidasi (src/config/env.ts), dan penghentian terkendali (server.ts).
+
+Variabel baru: NODE_ENV (development, test, production) dan LOG_LEVEL (debug, info, warn, error).
+Nilai yang salah menghentikan server saat start.
+
+### Status dan kode error
+
+| Status | Kode | Contoh |
+|:--|:--|:--|
+| 400 | VALIDATION_ERROR | query salah atau JSON rusak |
+| 401 | UNAUTHORIZED | tanpa token |
+| 403 | FORBIDDEN | bukan staf |
+| 404 | NOT_FOUND | data atau endpoint tidak ada |
+| 409 | CONFLICT | email atau kode sudah dipakai |
+| 413 | VALIDATION_ERROR | body lebih dari 100kb |
+| 429 | TOO_MANY_REQUESTS | melewati batas permintaan |
+| 500 | INTERNAL | kesalahan server, rincian hanya di log |
+
+### Baris log hasil uji
+
+    {"waktu":"2026-12-23T00:07:26.810Z","tingkat":"warn","pesan":"request ditolak","requestId":"016abd13-e53f-449e-af07-3fe85c4de92a","status":404,"code":"NOT_FOUND"}
+    {"waktu":"2026-12-23T00:07:26.811Z","tingkat":"info","pesan":"request selesai","requestId":"016abd13-e53f-449e-af07-3fe85c4de92a","method":"GET","path":"/tidak-ada","status":404,"durasiMs":2.6}
+    {"waktu":"2026-12-23T00:08:14.009Z","tingkat":"info","pesan":"sinyal penghentian diterima","sinyal":"SIGINT"}
+    {"waktu":"2026-12-23T00:08:14.014Z","tingkat":"info","pesan":"server berhenti dengan bersih","sinyal":"SIGINT"}
+
+### Hasil pengujian
+
+uji-p10.ts 20 lolos, uji-p11.ts 23 lolos, uji-p12.ts 11 lolos.
+
+### Batasan
+
+Log hanya ke terminal, belum disimpan terpusat. Redaksi hanya memeriksa nama field.

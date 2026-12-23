@@ -5,6 +5,7 @@
  */
 
 import type { Request, Response } from "express";
+import { errorDariStatus } from "../errors/app-error.ts";
 import * as peralatanService from "../service/peralatan.service.ts";
 
 const KONDISI_VALID = ["baik", "rusak", "perbaikan"];
@@ -15,8 +16,9 @@ const sendSuccess = (response: Response, statusCode: number, message: string, da
   return response.status(statusCode).json({ success: true, message, data });
 };
 
-const sendError = (response: Response, statusCode: number, message: string, details?: unknown) => {
-  return response.status(statusCode).json({ success: false, message, ...(details && { details }) });
+// Pertemuan 12: tidak menulis response sendiri, cukup melempar AppError
+const sendError = (_response: Response, statusCode: number, message: string, details?: unknown): never => {
+  throw errorDariStatus(statusCode, message, details);
 };
 
 // Gerbang typeof: id dari URL hanya diterima bila berupa string bilangan bulat positif

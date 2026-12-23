@@ -1,20 +1,12 @@
-import "dotenv/config";
 import jwt from "jsonwebtoken";
+import { konfigurasi } from "../config/env.ts";
 
 export type KlaimToken = { sub: number; role: string };
 
-const ambilSecret = () => {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || Buffer.byteLength(secret) < 32) {
-    throw new Error("JWT_SECRET di .env harus berisi secret acak minimal 32 byte");
-  }
-  return secret;
-};
-
-const JWT_SECRET = ambilSecret();
+const JWT_SECRET = konfigurasi.jwtSecret;
 
 export const buatToken = ({ sub, role }: KlaimToken) => {
-  const expiresIn = (process.env.JWT_EXPIRES_IN || "15m") as jwt.SignOptions["expiresIn"];
+  const expiresIn = konfigurasi.jwtExpiresIn as jwt.SignOptions["expiresIn"];
   return jwt.sign({ sub, role }, JWT_SECRET, { algorithm: "HS256", expiresIn });
 };
 

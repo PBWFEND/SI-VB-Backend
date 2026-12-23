@@ -2,6 +2,8 @@
 
 import type { NextFunction, Request, Response } from "express";
 
+import { validationError } from "../errors/app-error.ts";
+
 const KONDISI = ["baik", "rusak", "perbaikan"];
 const QUERY_DIKENAL = ["kondisi", "nama", "minJumlah"];
 
@@ -33,7 +35,7 @@ export const validasiQueryPeralatan = (request: Request, response: Response, nex
   }
 
   if (errors.length > 0) {
-    response.status(400).json({ success: false, message: "Query tidak valid", details: errors });
+    next(validationError(errors, "Query tidak valid"));
     return;
   }
 
