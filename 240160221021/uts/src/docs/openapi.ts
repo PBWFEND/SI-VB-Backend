@@ -54,7 +54,7 @@ const fieldAlat = {
 
 export const dokumenOpenAPI = {
   openapi: "3.1.0",
-  info: { title: "API Peralatan Laboratorium", version: "1.1.0", description: "REST API peralatan laboratorium dengan JWT dan role." },
+  info: { title: "API Peralatan Laboratorium", version: "1.2.0", description: "REST API peralatan laboratorium dengan JWT dan role." },
   servers: [{ url: "http://localhost:3008", description: "Server lokal" }],
   tags: [
     { name: "Kesehatan", description: "Pemeriksaan server" },
@@ -63,6 +63,8 @@ export const dokumenOpenAPI = {
   ],
   paths: {
     "/health": { get: op("Kesehatan", "cekKesehatan", "Memeriksa server hidup", { 200: json("Server hidup", "ResponsHealth"), ...gagal() }) },
+    "/ready": { get: op("Kesehatan", "cekKesiapan", "Memeriksa kesiapan menerima trafik (database)",
+      { 200: json("Siap", "ResponsReady"), 503: json("Belum siap", "ResponsReady"), ...gagal() }) },
     "/auth/register": {
       post: op("Authentication", "daftarAkun", "Membuat akun mahasiswa",
         { 201: json("Akun dibuat", "ResponsPengguna"), ...gagal(400, 409, 413) }, { requestBody: body("Register") }),
@@ -117,6 +119,10 @@ export const dokumenOpenAPI = {
         id: angka(), nama: teks(), email: teks(), role: teks({ enum: ["mahasiswa", "staf"] }), createdAt: teks({ format: "date-time" }),
       }, { example: { id: 1, nama: "Ayu Lestari", email: "ayu@example.test", role: "mahasiswa", createdAt: "2026-12-01T00:00:00.000Z" } }),
       ResponsHealth: sukses(objek(["status"], { status: teks({ enum: ["up"] }) })),
+      ResponsReady: sukses(objek(["status", "pemeriksaan"], {
+        status: teks({ enum: ["siap", "belum"] }),
+        pemeriksaan: objek(["database"], { database: { type: "boolean" } }),
+      })),
       ResponsPengguna: sukses(ref("Pengguna")),
       ResponsLogin: sukses({ allOf: [ref("Pengguna"), objek(["token"], { token: teks() })] }),
       ResponsPeralatan: sukses(ref("Peralatan")),

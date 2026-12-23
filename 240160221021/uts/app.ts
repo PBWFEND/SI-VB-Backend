@@ -5,7 +5,8 @@
  */
 
 import express, { type Request, type Response } from "express";
-export { prisma } from "./client.ts";
+import { prisma } from "./client.ts";
+import { susunKesiapan } from "./src/health/kesiapan.ts";
 import { peralatanRoutes } from "./src/routes/peralatan.routes.ts";
 import { authRoutes } from "./src/routes/auth.routes.ts";
 import { corsTerbatas, pembatasiRequest, securityHeaders } from "./src/middleware/security.middleware.ts";
@@ -35,6 +36,7 @@ app.get("/", (_request: Request, response: Response) => {
       resource: "peralatan",
       endpoints: [
         "GET /health",
+        "GET /ready",
         "POST /auth/register",
         "POST /auth/login",
         "GET /auth/me",
@@ -53,6 +55,13 @@ app.get("/health", (_request: Request, response: Response) => {
   response.status(200).json({ success: true, message: "API berjalan", data: { status: "up" }, requestId: response.locals.requestId });
 });
 
+// Pertemuan 15: readiness memeriksa database, liveness di atas tidak
+app.get("/ready", async (_request: Request, response: Response) => {
+  const kesiapan = await susunKesiapan(() => prisma.peralatan.count());
+  const siap = kesiapan.status === "siap";
+  response.status(siap ? 200 : 503).json({ success: siap, message: siap ? "Siap menerima trafik" : "Belum siap", data: kesiapan, requestId: response.locals.requestId });
+});
+
 // Authentication dan resource peralatan masing-masing punya router sendiri
 app.use("/auth", authRoutes);
 app.use("/peralatan", peralatanRoutes);
@@ -62,4 +71,4 @@ app.use(docsRoutes);
 app.use(tanganiTidakDitemukan);
 app.use(errorHandler);
 
-export { app };
+export { app, prisma };

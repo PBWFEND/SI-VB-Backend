@@ -22,7 +22,7 @@ const tutupDenganAman = (sinyal: string) => {
   const batasWaktu = setTimeout(() => {
     logger.error("penghentian melebihi batas waktu, proses dihentikan paksa", { sinyal });
     process.exit(1);
-  }, 10_000);
+  }, konfigurasi.shutdownTimeoutMs);
   batasWaktu.unref();
 
   server.close(() => {

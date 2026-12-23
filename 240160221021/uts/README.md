@@ -6,7 +6,7 @@ REST API Express.js untuk mengelola peralatan laboratorium, terintegrasi dengan 
 
 ## Prasyarat
 
-- Node.js versi 22 atau lebih baru
+- Node.js versi 22.12 atau lebih baru
 - npm
 
 ## Menyiapkan dan menjalankan
@@ -16,6 +16,7 @@ npm install
 copy .env.example .env
 npx prisma migrate dev --name init
 npx prisma generate
+npm run build
 npm start
 ```
 
@@ -241,6 +242,7 @@ Registrasi publik selalu memberi role `mahasiswa` dan menolak field `role` (400)
     npx prisma migrate dev
     npx prisma generate
     node buat-secret.mjs
+    npm run build
     npm start
 
 `JWT_SECRET` (minimal 32 byte) dan `JWT_EXPIRES_IN` dibaca dari `.env` yang tidak di-commit.
@@ -270,7 +272,7 @@ Role dibaca dari token, jadi pencabutan role baru berlaku setelah token kedaluwa
 
 ## Keamanan API (Pertemuan 11)
 
-Menjalankan: npm install, npx prisma migrate dev, npx prisma generate, npm start. Variabel baru ada di .env.example.
+Menjalankan: npm install, npx prisma migrate dev, npx prisma generate, npm run build, npm start. Variabel baru ada di .env.example.
 
 ### Security checklist
 
@@ -381,6 +383,7 @@ Menjalankan:
     npm install
     npx prisma migrate deploy
     npx prisma generate
+    npm run build
     npm start
 
 - Halaman dokumentasi: http://localhost:3008/docs
@@ -411,3 +414,76 @@ Keluaran ini diambil sebelum merek ditambahkan, sehingga versinya masih 1.0.0. H
 ### Batasan
 
 Pemeriksa skema tidak memeriksa pattern dan format. Dokumen ditulis tangan, sehingga batas nilai harus diubah bersamaan dengan validasi. Test memeriksa response contoh, bukan seluruh batas. Client demo membuat akun uji baru di dev.db setiap dijalankan.
+
+## Deployment dan Finalisasi (Pertemuan 15)
+
+### Memasang, menguji, membangun, menjalankan
+
+    npm install
+    copy .env.example .env
+    node buat-secret.mjs
+    npx prisma migrate deploy
+    npx prisma generate
+    npm test
+    npm run typecheck
+    npm run build
+    npm run preflight
+    npm start
+
+npm start menjalankan dist/server.js. Saat mengembangkan bisa memakai npm run start:dev.
+
+### Variabel environment
+
+| Nama | Keterangan |
+|:--|:--|
+| NODE_ENV | development, test, atau production |
+| PORT | port server, bawaan 3008 |
+| DATABASE_URL | alamat SQLite, wajib saat production |
+| JWT_SECRET | wajib, minimal 32 byte, tidak di-commit |
+| JWT_EXPIRES_IN | masa berlaku token |
+| CORS_ORIGIN | origin yang diizinkan |
+| LOG_LEVEL | debug, info, warn, atau error |
+| RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX | pembatas request umum |
+| RATE_LIMIT_AUTH_MAX, RATE_LIMIT_TULIS_MAX | pembatas register, login, dan tambah data |
+| SHUTDOWN_TIMEOUT_MS | batas penutupan server, bawaan 10000 |
+
+### Kesehatan
+
+- GET /health: proses hidup, tidak memeriksa database.
+- GET /ready: database bisa dibaca, 200 siap atau 503 belum.
+
+### Docker
+
+    docker compose up --build
+
+Service migrasi menjalankan prisma migrate deploy sekali sebelum API menyala. JWT_SECRET diambil dari .env. Untuk memeriksa berkas pakai docker compose config -q agar secret tidak tercetak.
+
+Docker belum terpasang di laptop pengerjaan, sehingga Dockerfile dan compose.yaml belum diuji.
+
+### Hasil pengujian
+
+npm test: 49 pass, 0 fail. npm run typecheck dan npm run build tanpa error.
+
+npm run preflight (development): lingkungan development, buildSiap true, masalah kosong, lulus.
+
+NODE_ENV=production npm run preflight: lingkungan production, buildSiap true, masalah kosong, lulus. DATABASE_URL terbaca dari .env.
+
+Penghentian server (npm run uji:shutdown, Windows):
+
+    [uji] kirim SIGTERM (dipicu lewat IPC karena Windows), request belum selesai
+    {"tingkat":"info","pesan":"sinyal penghentian diterima","sinyal":"SIGTERM"}
+    {"tingkat":"info","pesan":"request selesai","method":"POST","path":"/auth/login","status":401}
+    {"tingkat":"info","pesan":"server berhenti dengan bersih","sinyal":"SIGTERM"}
+    [uji] hasil request yang sedang berjalan: 401, exit code server 0
+
+Windows tidak bisa mengirim SIGTERM antar proses, sehingga sinyal dipicu dari dalam proses server. Yang diuji adalah handler penutupan, bukan pengiriman sinyal oleh sistem operasi.
+
+### Keputusan teknis
+
+- Struktur route, controller, service dipertahankan agar tiap lapisan punya satu tugas.
+- Error dikumpulkan di satu error handler supaya bentuk response sama dan detail internal tidak bocor.
+- Konfigurasi dibaca sekali, semua masalah dilaporkan sekaligus, lalu dibekukan.
+
+### Batasan
+
+Data disimpan di SQLite berupa file. Di hosting yang tidak menyimpan file secara permanen, data hilang saat deploy ulang. Aplikasi belum di-deploy ke hosting. Kondisi 503 pada /ready diuji dengan fungsi tiruan, bukan dengan merusak database asli.
