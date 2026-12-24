@@ -18,3 +18,14 @@ model Buku {
 
   @@map("buku")
 }
+
+model Pengguna {
+  id           Int      @id @default(autoincrement())
+  nama         String
+  nim          String   @unique
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("pengguna")
+}

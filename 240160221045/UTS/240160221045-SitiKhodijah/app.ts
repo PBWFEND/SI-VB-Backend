@@ -1,5 +1,6 @@
 import express, { Request, Response, NextFunction } from "express";
 import bukuRoutes from "./src/routes/buku.routes.js";
+import authRoutes from "./src/routes/auth.routes.js";
 
 const app = express();
 
@@ -15,6 +16,9 @@ app.get("/health", (_req: Request, res: Response) => {
 
 // Routes Buku
 app.use("/api/buku", bukuRoutes);
+
+// Routes Autentikasi
+app.use("/auth", authRoutes);
 
 // Route tidak ditemukan
 app.use((_req: Request, res: Response) => {
