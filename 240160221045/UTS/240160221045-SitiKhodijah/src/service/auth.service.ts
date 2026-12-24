@@ -1,3 +1,4 @@
+
 import {
   randomBytes,
   scrypt as scryptCallback,
@@ -34,6 +35,7 @@ async function verifikasiPassword(
   );
 }
 
+// Membuat akun baru dengan role default mahasiswa
 export async function buatAkun(data: {
   nama: string;
   nim: string;
@@ -48,17 +50,21 @@ export async function buatAkun(data: {
       nim: data.nim,
       email: data.email,
       passwordHash,
+      // Role tidak diambil dari input pengguna.
+      // Database otomatis memberikan role mahasiswa.
     },
     select: {
       id: true,
       nama: true,
       nim: true,
       email: true,
+      role: true,
       createdAt: true,
     },
   });
 }
 
+// Memeriksa email dan password saat login
 export async function autentikasi(data: {
   email: string;
   password: string;
@@ -81,6 +87,7 @@ export async function autentikasi(data: {
     nama: pengguna.nama,
     nim: pengguna.nim,
     email: pengguna.email,
+    role: pengguna.role,
     createdAt: pengguna.createdAt,
   };
 }

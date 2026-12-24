@@ -1,4 +1,4 @@
-# UTS Mini Project Backend — Sistem Perpustakaan
+﻿# UTS Mini Project Backend â€” Sistem Perpustakaan
 
 **Nama:** Siti Khodijah  
 **NIM:** 240160221045  
@@ -24,30 +24,30 @@ Pada pengembangan selanjutnya, aplikasi dilengkapi dengan fitur autentikasi peng
 
 ```text
 Pertemuan_8/
-├── prisma/
-│   ├── migrations/
-│   ├── generated/
-│   └── schema.prisma
-├── src/
-│   ├── controller/
-│   │   ├── buku.controller.ts
-│   │   └── auth.controller.ts
-│   ├── routes/
-│   │   ├── buku.routes.ts
-│   │   └── auth.routes.ts
-│   └── service/
-│       ├── buku.service.ts
-│       └── auth.service.ts
-├── bukti-UTS/
-├── .env.example
-├── .gitignore
-├── app.ts
-├── client.ts
-├── package.json
-├── prisma.config.ts
-├── README.md
-├── server.ts
-└── tsconfig.json
+â”œâ”€â”€ prisma/
+â”‚   â”œâ”€â”€ migrations/
+â”‚   â”œâ”€â”€ generated/
+â”‚   â””â”€â”€ schema.prisma
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ controller/
+â”‚   â”‚   â”œâ”€â”€ buku.controller.ts
+â”‚   â”‚   â””â”€â”€ auth.controller.ts
+â”‚   â”œâ”€â”€ routes/
+â”‚   â”‚   â”œâ”€â”€ buku.routes.ts
+â”‚   â”‚   â””â”€â”€ auth.routes.ts
+â”‚   â””â”€â”€ service/
+â”‚       â”œâ”€â”€ buku.service.ts
+â”‚       â””â”€â”€ auth.service.ts
+â”œâ”€â”€ bukti-UTS/
+â”œâ”€â”€ .env.example
+â”œâ”€â”€ .gitignore
+â”œâ”€â”€ app.ts
+â”œâ”€â”€ client.ts
+â”œâ”€â”€ package.json
+â”œâ”€â”€ prisma.config.ts
+â”œâ”€â”€ README.md
+â”œâ”€â”€ server.ts
+â””â”€â”€ tsconfig.json
 ```
 
 ## 4. Instalasi dan Menjalankan Proyek
@@ -243,4 +243,72 @@ Aplikasi menggunakan pemisahan tanggung jawab untuk mempermudah pengelolaan kode
 - **Routes:** Mengatur endpoint API dan menghubungkan request ke controller.
 - **Controller:** Menangani request, validasi input, dan memberikan response.
 - **Service:** Menangani proses bisnis dan pengolahan data melalui Prisma.
-- **Client:** Mengatur kone
+- **Client:** Mengatur koneksi database menggunakan Prisma Adapter.
+
+## 8. Autentikasi JWT dan Authorization
+
+Pada tahap P10, aplikasi dilengkapi autentikasi menggunakan JSON Web Token (JWT) dan pembatasan hak akses berdasarkan role pengguna.
+
+### 8.1 Konfigurasi JWT
+
+Atur konfigurasi berikut pada file `.env`:
+
+- `JWT_SECRET`: Kunci rahasia untuk proses pembuatan dan verifikasi token.
+- `JWT_EXPIRES_IN`: Masa berlaku token, menggunakan nilai `15m` (15 menit).
+
+Jangan membagikan file `.env` karena berisi konfigurasi rahasia.
+
+### 8.2 Login dan Pembuatan Token
+
+Endpoint:
+
+`POST http://localhost:3008/api/auth/login`
+
+Contoh request body:
+
+```json
+{
+  "email": "email-pengguna",
+  "password": "password-pengguna"
+}
+ ```
+
+### 8.3 Endpoint Terlindungi
+
+Seluruh endpoint berikut memerlukan token JWT melalui header Authorization dengan format:
+
+`Authorization: Bearer <accessToken>`
+
+| Method | Endpoint | Hak Akses |
+|---|---|---|
+| GET | `/protected/me` | Semua pengguna yang sudah login |
+| GET | `/protected/pengguna` | Dosen |
+| GET | `/protected/staf` | Staf |
+
+### 8.4 Pembatasan Hak Akses
+
+- **Mahasiswa:** Dapat mengakses profil sendiri.
+- **Staf:** Dapat mengakses profil sendiri dan halaman khusus staf.
+- **Dosen:** Dapat mengakses profil sendiri dan daftar pengguna.
+
+Role ditentukan oleh sistem dan tidak dapat ditentukan sendiri melalui proses registrasi.
+
+### 8.5 Penanganan Status Autentikasi
+
+- **401 Unauthorized:** Token tidak ditemukan, tidak valid, atau sudah kedaluwarsa.
+- **403 Forbidden:** Pengguna sudah terautentikasi, tetapi tidak memiliki hak akses.
+
+### 8.6 Hasil Pengujian
+
+1. Login berhasil dan menghasilkan access token JWT.
+2. Akses profil menggunakan token valid berhasil.
+3. Akses tanpa token ditolak dengan status 401.
+4. Akses menggunakan token tidak valid ditolak dengan status 401.
+5. Mahasiswa yang mengakses endpoint khusus dosen atau staf ditolak dengan status 403.
+6. Staf berhasil mengakses endpoint khusus staf.
+7. Dosen berhasil mengakses endpoint daftar pengguna.
+8. Registrasi dengan mengirimkan role secara manual ditolak.
+
+## 9. Kesimpulan
+
+Pada tahap P10, aplikasi backend telah menerapkan autentikasi JWT dan authorization berdasarkan role pengguna. Middleware digunakan untuk memeriksa token serta membatasi akses sesuai hak pengguna.

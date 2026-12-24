@@ -1,12 +1,21 @@
 
 import type { Request, Response } from "express";
 import { autentikasi, buatAkun } from "../service/auth.service.js";
+import { buatToken } from "../service/token.service.js";
 
 const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const nimValid = /^\d{12}$/;
 
 export async function handlerRegister(req: Request, res: Response) {
   const { nama, nim, email, password } = req.body ?? {};
+
+  // Pengguna tidak boleh menentukan role sendiri
+  if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "role")) {
+    return res.status(400).json({
+      success: false,
+      message: "Role tidak boleh ditentukan saat registrasi.",
+    });
+  }
 
   if (
     typeof nama !== "string" ||
@@ -15,19 +24,22 @@ export async function handlerRegister(req: Request, res: Response) {
     typeof password !== "string"
   ) {
     return res.status(400).json({
-      message: "Nama, NIM, email, dan password wajib berupa teks",
+      success: false,
+      message: "Nama, NIM, email, dan password wajib berupa teks.",
     });
   }
 
   if (!nama.trim() || !nimValid.test(nim) || !emailValid.test(email)) {
     return res.status(400).json({
-      message: "Nama, format NIM, atau email tidak valid",
+      success: false,
+      message: "Nama, format NIM, atau email tidak valid.",
     });
   }
 
   if (password.length < 8) {
     return res.status(400).json({
-      message: "Password minimal 8 karakter",
+      success: false,
+      message: "Password minimal 8 karakter.",
     });
   }
 
@@ -40,7 +52,8 @@ export async function handlerRegister(req: Request, res: Response) {
     });
 
     return res.status(201).json({
-      message: "Registrasi berhasil",
+      success: true,
+      message: "Registrasi berhasil.",
       data: pengguna,
     });
   } catch (error: unknown) {
@@ -51,12 +64,14 @@ export async function handlerRegister(req: Request, res: Response) {
       error.code === "P2002"
     ) {
       return res.status(409).json({
-        message: "NIM atau email sudah terdaftar",
+        success: false,
+        message: "NIM atau email sudah terdaftar.",
       });
     }
 
     return res.status(500).json({
-      message: "Terjadi kesalahan pada server",
+      success: false,
+      message: "Terjadi kesalahan pada server.",
     });
   }
 }
@@ -66,13 +81,15 @@ export async function handlerLogin(req: Request, res: Response) {
 
   if (typeof email !== "string" || typeof password !== "string") {
     return res.status(400).json({
-      message: "Email dan password wajib berupa teks",
+      success: false,
+      message: "Email dan password wajib berupa teks.",
     });
   }
 
   if (!emailValid.test(email) || !password) {
     return res.status(400).json({
-      message: "Format email atau password tidak valid",
+      success: false,
+      message: "Format email atau password tidak valid.",
     });
   }
 
@@ -84,17 +101,30 @@ export async function handlerLogin(req: Request, res: Response) {
 
     if (!pengguna) {
       return res.status(401).json({
-        message: "Email atau password tidak sesuai",
+        success: false,
+        message: "Email atau password tidak sesuai.",
       });
     }
 
+    const accessToken = buatToken({
+      sub: pengguna.id,
+      role: pengguna.role,
+    });
+
     return res.status(200).json({
-      message: "Login berhasil",
+      success: true,
+      message: "Login berhasil.",
+      accessToken,
+      tokenType: "Bearer",
+      expiresIn: process.env.JWT_EXPIRES_IN || "15m",
       data: pengguna,
     });
-  } catch {
+  } catch (error) {
+    console.error("Login error:", error);
+
     return res.status(500).json({
-      message: "Terjadi kesalahan pada server",
+      success: false,
+      message: "Terjadi kesalahan pada server.",
     });
   }
 }
