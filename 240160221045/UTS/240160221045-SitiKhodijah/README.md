@@ -1,4 +1,4 @@
-# UTS Mini Project Backend â€” Sistem Perpustakaan
+﻿# UTS Mini Project Backend Ã¢â‚¬â€ Sistem Perpustakaan
 
 **Nama:** Siti Khodijah  
 **NIM:** 240160221045  
@@ -24,30 +24,30 @@ Pada pengembangan selanjutnya, aplikasi dilengkapi dengan fitur autentikasi peng
 
 ```text
 Pertemuan_8/
-â”œâ”€â”€ prisma/
-â”‚   â”œâ”€â”€ migrations/
-â”‚   â”œâ”€â”€ generated/
-â”‚   â””â”€â”€ schema.prisma
-â”œâ”€â”€ src/
-â”‚   â”œâ”€â”€ controller/
-â”‚   â”‚   â”œâ”€â”€ buku.controller.ts
-â”‚   â”‚   â””â”€â”€ auth.controller.ts
-â”‚   â”œâ”€â”€ routes/
-â”‚   â”‚   â”œâ”€â”€ buku.routes.ts
-â”‚   â”‚   â””â”€â”€ auth.routes.ts
-â”‚   â””â”€â”€ service/
-â”‚       â”œâ”€â”€ buku.service.ts
-â”‚       â””â”€â”€ auth.service.ts
-â”œâ”€â”€ bukti-UTS/
-â”œâ”€â”€ .env.example
-â”œâ”€â”€ .gitignore
-â”œâ”€â”€ app.ts
-â”œâ”€â”€ client.ts
-â”œâ”€â”€ package.json
-â”œâ”€â”€ prisma.config.ts
-â”œâ”€â”€ README.md
-â”œâ”€â”€ server.ts
-â””â”€â”€ tsconfig.json
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ prisma/
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ migrations/
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ generated/
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ schema.prisma
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ controller/
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ buku.controller.ts
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ auth.controller.ts
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ routes/
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ buku.routes.ts
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ auth.routes.ts
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ service/
+Ã¢â€â€š       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ buku.service.ts
+Ã¢â€â€š       Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ auth.service.ts
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ bukti-UTS/
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ .env.example
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ .gitignore
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ app.ts
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ client.ts
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ package.json
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ prisma.config.ts
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ README.md
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ server.ts
+Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ tsconfig.json
 ```
 
 ## 4. Instalasi dan Menjalankan Proyek
@@ -318,3 +318,12 @@ Berdasarkan hasil pengujian, autentikasi JWT dan pembatasan hak akses berdasarka
 ## 9. Kesimpulan
 
 Pada tahap P10, aplikasi backend telah menerapkan autentikasi JWT dan authorization berdasarkan role pengguna. Middleware digunakan untuk memeriksa token serta membatasi akses sesuai hak pengguna.
+
+## 10. Penggunaan AI
+
+AI digunakan sebagai alat bantu dalam memahami konsep JWT, proses autentikasi dan otorisasi, serta membantu pemeriksaan kode program dan penyusunan dokumentasi.
+
+Saran yang diberikan AI diterapkan setelah disesuaikan dengan kebutuhan proyek. Implementasi diverifikasi melalui pengujian endpoint, meliputi login, akses tanpa token, token tidak valid, dan pembatasan hak akses berdasarkan role.
+
+Pengujian dilakukan secara langsung pada aplikasi untuk memastikan fitur berjalan sesuai kebutuhan. Informasi sensitif seperti JWT_SECRET, file .env, dan token asli tidak disertakan dalam dokumentasi.
+
