@@ -1,4 +1,4 @@
-﻿# UTS Mini Project Backend â€” Sistem Perpustakaan
+# UTS Mini Project Backend â€” Sistem Perpustakaan
 
 **Nama:** Siti Khodijah  
 **NIM:** 240160221045  
@@ -262,7 +262,7 @@ Jangan membagikan file `.env` karena berisi konfigurasi rahasia.
 
 Endpoint:
 
-`POST http://localhost:3008/api/auth/login`
+`POST http://localhost:3008/auth/login`
 
 Contoh request body:
 
@@ -300,15 +300,21 @@ Role ditentukan oleh sistem dan tidak dapat ditentukan sendiri melalui proses re
 
 ### 8.6 Hasil Pengujian
 
-1. Login berhasil dan menghasilkan access token JWT.
-2. Akses profil menggunakan token valid berhasil.
-3. Akses tanpa token ditolak dengan status 401.
-4. Akses menggunakan token tidak valid ditolak dengan status 401.
-5. Mahasiswa yang mengakses endpoint khusus dosen atau staf ditolak dengan status 403.
-6. Staf berhasil mengakses endpoint khusus staf.
-7. Dosen berhasil mengakses endpoint daftar pengguna.
-8. Registrasi dengan mengirimkan role secara manual ditolak.
+Pengujian dilakukan untuk memastikan proses autentikasi JWT dan pembatasan hak akses berdasarkan role berjalan sesuai ketentuan.
 
+| No. | Skenario Pengujian | Hasil yang Diharapkan | Hasil |
+|---|---|---|---|
+| 1 | Login menggunakan akun valid | Mendapatkan access token JWT | Berhasil |
+| 2 | Mengakses profil menggunakan token valid | Mendapatkan data profil pengguna | Berhasil |
+| 3 | Mengakses profil tanpa token | Ditolak dengan status 401 Unauthorized | Berhasil |
+| 4 | Mengakses profil menggunakan token tidak valid | Ditolak dengan status 401 Unauthorized | Berhasil |
+| 5 | Mahasiswa mengakses endpoint khusus dosen | Ditolak dengan status 403 Forbidden | Berhasil |
+| 6 | Dosen mengakses endpoint daftar pengguna | Mendapatkan daftar pengguna | Berhasil |
+| 7 | Staf mengakses endpoint khusus staf | Mendapatkan akses ke halaman khusus staf | Berhasil |
+| 8 | Staf mengakses endpoint khusus dosen | Ditolak dengan status 403 Forbidden | Berhasil |
+| 9 | Registrasi dengan mengirimkan role secara manual | Ditolak oleh sistem | Berhasil |
+
+Berdasarkan hasil pengujian, autentikasi JWT dan pembatasan hak akses berdasarkan role telah berjalan sesuai dengan skenario yang diuji.
 ## 9. Kesimpulan
 
 Pada tahap P10, aplikasi backend telah menerapkan autentikasi JWT dan authorization berdasarkan role pengguna. Middleware digunakan untuk memeriksa token serta membatasi akses sesuai hak pengguna.
