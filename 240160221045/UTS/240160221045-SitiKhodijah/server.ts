@@ -1,13 +1,19 @@
 import "dotenv/config";
 import app from "./app.js";
+import { prisma } from "./client.js";
 
-const PORT = 0;
+const PORT = Number(process.env.PORT) || 3008;
 
 const server = app.listen(PORT, () => {
-  const address = server.address();
-
-  if (address && typeof address !== "string") {
-    console.log(`Server berjalan di http://localhost:${address.port}`);
-    console.log(`Health check: http://localhost:${address.port}/health`);
-  }
+  console.log(`Server berjalan di http://localhost:${PORT}`);
+  console.log(`Health check: http://localhost:${PORT}/health`);
 });
+
+async function shutdown() {
+  server.close();
+  await prisma.$disconnect();
+  process.exit(0);
+}
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
