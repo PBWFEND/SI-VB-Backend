@@ -11,6 +11,7 @@ type DataPeralatan = {
   kode: string;
   kondisi: string;
   jumlah?: number;
+  merek?: string;
 };
 
 // Input update (PATCH): semua field opsional, hanya yang dikirim yang diubah
@@ -23,14 +24,18 @@ export const buatPeralatan = async (data: DataPeralatan) => {
       kode: data.kode,
       kondisi: data.kondisi,
       ...(data.jumlah !== undefined && { jumlah: data.jumlah }),
+      ...(data.merek !== undefined && { merek: data.merek }),
     },
   });
 };
 
-export const ambilDaftarPeralatan = async (filter?: { kondisi?: string }) => {
+export const ambilDaftarPeralatan = async (filter?: { kondisi?: string; nama?: string; minJumlah?: number }) => {
   return prisma.peralatan.findMany({
     where: {
       ...(filter?.kondisi !== undefined && { kondisi: filter.kondisi }),
+      // Nilai dikirim Prisma sebagai parameter, bukan digabung ke teks SQL
+      ...(filter?.nama !== undefined && { nama: { contains: filter.nama } }),
+      ...(filter?.minJumlah !== undefined && { jumlah: { gte: filter.minJumlah } }),
     },
     orderBy: { nama: "asc" },
   });
@@ -49,6 +54,7 @@ export const perbaruiPeralatan = async (id: number, data: PerbaruiPeralatan) => 
       ...(data.kode !== undefined && { kode: data.kode }),
       ...(data.kondisi !== undefined && { kondisi: data.kondisi }),
       ...(data.jumlah !== undefined && { jumlah: data.jumlah }),
+      ...(data.merek !== undefined && { merek: data.merek }),
     },
   });
 };

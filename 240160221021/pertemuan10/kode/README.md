@@ -1,0 +1,269 @@
+# UTS Mini Project - REST API Peralatan Laboratorium
+
+Nama dan NIM: Lintang Azzahra Govarana (240160221021)
+
+REST API Express.js untuk mengelola peralatan laboratorium, terintegrasi dengan SQLite melalui Prisma ORM. Kode dipisah menjadi lapisan route, controller, dan service.
+
+## Prasyarat
+
+- Node.js versi 22 atau lebih baru
+- npm
+
+## Menyiapkan dan menjalankan
+
+```
+npm install
+copy .env.example .env
+npx prisma migrate dev --name init
+npx prisma generate
+npm start
+```
+
+Di macOS atau Linux, ganti `copy` dengan `cp`. Server berjalan di `http://localhost:3008`.
+
+## Struktur dan alur lapisan
+
+```
+Request -> app.ts (middleware) -> routes -> controller -> service -> Prisma -> SQLite
+```
+
+| Lapisan | File | Tugas | Tidak boleh |
+|:--|:--|:--|:--|
+| App | app.ts | Middleware JSON dan logger, router, handler 404, error handler | Menulis validasi atau query |
+| Route | src/routes/peralatan.routes.ts | Mengelompokkan endpoint | Memvalidasi atau menyentuh Prisma |
+| Controller | src/controller/peralatan.controller.ts | Validasi input, kode status, bentuk response | Menulis query database |
+| Service | src/service/peralatan.service.ts | Operasi Prisma Client | Mengetahui kode status HTTP |
+
+Validasi ada di controller (bukan service) supaya kesalahan input dijawab 400, berbeda dari kesalahan server yang 500.
+
+## Skema database
+
+| Field | Tipe | Wajib | Aturan |
+|:--|:--|:--|:--|
+| id | Int | otomatis | primary key, autoincrement |
+| nama | String | ya | tidak kosong, maksimal 100 karakter |
+| kode | String | ya | unik, 3 sampai 20 karakter (huruf, angka, tanda hubung), disimpan huruf besar |
+| kondisi | String | ya | salah satu dari: baik, rusak, perbaikan |
+| jumlah | Int | tidak | default 1, bilangan bulat 1 sampai 10000 |
+
+## Endpoint
+
+Format response: sukses `{ success, message, data }`, error `{ success: false, message, details? }`.
+
+| Method | Endpoint | Fungsi | Status |
+|:--|:--|:--|:--|
+| GET | /health | Pemeriksaan server | 200 |
+| GET | /peralatan | Daftar peralatan, filter ?kondisi= | 200 / 400 |
+| GET | /peralatan/:id | Detail satu peralatan | 200 / 400 / 404 |
+| POST | /peralatan | Menambah peralatan | 201 / 400 / 409 |
+| PATCH | /peralatan/:id | Mengubah sebagian data | 200 / 400 / 404 / 409 |
+| DELETE | /peralatan/:id | Menghapus peralatan | 204 / 400 / 404 |
+
+Arti status: 201 untuk resource baru, 204 untuk berhasil tanpa body, 400 untuk input tidak valid, 404 untuk id tidak ada, 409 untuk kode yang sudah dipakai, 500 untuk kesalahan server.
+
+## Contoh request (curl)
+
+macOS, Linux, atau Git Bash:
+
+```
+curl -i http://localhost:3008/health
+curl -i http://localhost:3008/peralatan
+curl -i "http://localhost:3008/peralatan?kondisi=baik"
+curl -i http://localhost:3008/peralatan/1
+curl -i http://localhost:3008/peralatan/999999
+
+curl -i -X POST http://localhost:3008/peralatan \
+  -H "Content-Type: application/json" \
+  -d '{"nama":"Mikroskop Binokuler","kode":"LAB-001","kondisi":"baik","jumlah":5}'
+
+curl -i -X PATCH http://localhost:3008/peralatan/1 \
+  -H "Content-Type: application/json" \
+  -d '{"kondisi":"perbaikan"}'
+
+curl -i -X POST http://localhost:3008/peralatan \
+  -H "Content-Type: application/json" \
+  -d '{"nama":"","kode":"x","kondisi":"hilang","jumlah":0}'
+
+curl -i -X DELETE http://localhost:3008/peralatan/1
+```
+
+Windows PowerShell (pakai `curl.exe`, bukan `curl`). JSON dikirim lewat pipe supaya spasi dan tanda kutip di dalamnya aman:
+
+```
+curl.exe -i http://localhost:3008/health
+curl.exe -i http://localhost:3008/peralatan
+curl.exe -i "http://localhost:3008/peralatan?kondisi=baik"
+curl.exe -i http://localhost:3008/peralatan/1
+curl.exe -i http://localhost:3008/peralatan/999999
+'{"nama":"Mikroskop Binokuler","kode":"LAB-001","kondisi":"baik","jumlah":5}' | curl.exe -i -X POST http://localhost:3008/peralatan -H "Content-Type: application/json" -d "@-"
+'{"kondisi":"perbaikan"}' | curl.exe -i -X PATCH http://localhost:3008/peralatan/1 -H "Content-Type: application/json" -d "@-"
+'{"nama":"","kode":"x","kondisi":"hilang","jumlah":0}' | curl.exe -i -X POST http://localhost:3008/peralatan -H "Content-Type: application/json" -d "@-"
+curl.exe -i -X DELETE http://localhost:3008/peralatan/1
+```
+
+## Hasil pengujian
+
+Pengujian dilakukan dengan skrip PowerShell (Invoke-WebRequest) yang mengirim request-request berikut ke server yang sedang berjalan.
+
+| No | Request | Status |
+|:--|:--|:--|
+| 1 | GET /health | 200 |
+| 2 | GET /peralatan (database kosong) | 200 |
+| 3 | POST /peralatan data lengkap | 201 |
+| 4 | POST /peralatan tanpa jumlah (default 1) | 201 |
+| 5 | POST /peralatan data tidak valid | 400 |
+| 6 | POST /peralatan dengan kode yang sudah ada | 409 |
+| 7 | GET /peralatan | 200 |
+| 8 | GET /peralatan?kondisi=baik | 200 |
+| 9 | GET /peralatan?kondisi=hilang | 400 |
+| 10 | GET /peralatan/1 | 200 |
+| 11 | GET /peralatan/99 | 404 |
+| 12 | GET /peralatan/abc | 400 |
+| 13 | PATCH /peralatan/2 (kondisi dan jumlah) | 200 |
+| 14 | PATCH /peralatan/2 (kondisi tidak valid) | 400 |
+| 15 | PATCH /peralatan/2 (body kosong) | 400 |
+| 16 | PATCH /peralatan/2 (kode milik peralatan lain) | 409 |
+| 17 | PATCH /peralatan/99 | 404 |
+| 18 | DELETE /peralatan/1 | 204 |
+| 19 | GET /peralatan/1 setelah dihapus | 404 |
+| 20 | GET /tidak-ada | 404 |
+| 21 | POST /peralatan dengan JSON rusak | 400 |
+
+Bukti data permanen: setelah server dimatikan dan dijalankan ulang, GET /peralatan masih menampilkan data yang dibuat sebelumnya.
+
+## Catatan Git
+
+File `.env`, `node_modules`, file `.db`, dan folder `prisma/generated` tidak ikut di-commit. Migration di `prisma/migrations` ikut di-commit supaya database bisa dibuat ulang di komputer lain.
+
+## Authentication (Pertemuan 9)
+
+Project ini ditambah endpoint register dan login. Password tidak pernah disimpan atau dikirim kembali. Yang disimpan hanya hash scrypt dengan salt acak.
+
+### Endpoint
+
+| Method | Endpoint | Fungsi | Status |
+|:--|:--|:--|:--|
+| POST | /auth/register | Membuat akun | 201 / 400 / 409 |
+| POST | /auth/login | Memverifikasi email dan password | 200 / 400 / 401 |
+
+Arti status: 201 akun dibuat, 400 input tidak valid, 401 kredensial tidak sesuai, 409 email sudah terdaftar.
+
+### Model dan penyimpanan password
+
+Tabel `pengguna`: id, nama, email (unik), passwordHash, createdAt.
+
+- Format hash: `scrypt$<salt-hex>$<derivedKey-hex>`. Salt acak 16 byte dibuat per akun, derived key 64 byte.
+- Saat login, derived key dihitung ulang dengan salt tersimpan, lalu dibandingkan dengan `timingSafeEqual`.
+- Email disimpan huruf kecil. Keunikan dijaga oleh unique constraint database, jadi dua request register bersamaan tidak bisa membuat dua akun dengan email yang sama (hasilnya 409).
+- Response hanya berisi id, nama, email, dan createdAt.
+- Email tidak terdaftar dan password salah sama-sama dijawab 401 dengan pesan yang sama. Saat email tidak ditemukan, server tetap menghitung hash pembanding supaya waktu respons tidak membedakan keduanya.
+
+### Aturan validasi
+
+| Field | Register | Login |
+|:--|:--|:--|
+| nama | teks, 1 sampai 100 karakter | tidak dipakai |
+| email | teks, format email valid, maksimal 254 karakter | sama dengan register |
+| password | teks, 8 sampai 128 karakter | teks, 1 sampai 128 karakter (panjang minimum tidak diperiksa agar password salah tetap dijawab 401) |
+
+### Contoh request (curl)
+
+macOS, Linux, atau Git Bash:
+
+```
+curl -i -X POST http://localhost:3008/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"nama":"Ayu Lestari","email":"ayu@example.test","password":"password-kuat-123"}'
+
+curl -i -X POST http://localhost:3008/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ayu@example.test","password":"password-kuat-123"}'
+
+curl -i -X POST http://localhost:3008/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ayu@example.test","password":"salah-password"}'
+```
+
+Windows PowerShell (pakai `curl.exe`, JSON dikirim lewat pipe):
+
+```
+'{"nama":"Ayu Lestari","email":"ayu@example.test","password":"password-kuat-123"}' | curl.exe -i -X POST http://localhost:3008/auth/register -H "Content-Type: application/json" -d "@-"
+'{"email":"ayu@example.test","password":"password-kuat-123"}' | curl.exe -i -X POST http://localhost:3008/auth/login -H "Content-Type: application/json" -d "@-"
+'{"email":"ayu@example.test","password":"salah-password"}' | curl.exe -i -X POST http://localhost:3008/auth/login -H "Content-Type: application/json" -d "@-"
+```
+
+### Hasil pengujian authentication
+
+Pengujian dilakukan dengan skrip PowerShell (Invoke-WebRequest) ke server yang sedang berjalan.
+
+| No | Request | Status |
+|:--|:--|:--|
+| 1 | POST /auth/register data lengkap | 201 |
+| 2 | POST /auth/register akun kedua dengan password yang sama | 201 |
+| 3 | POST /auth/register email sama (huruf besar) | 409 |
+| 4 | POST /auth/register nama kosong, email salah, password pendek | 400 |
+| 5 | POST /auth/register password bertipe angka | 400 |
+| 6 | POST /auth/register body berupa array | 400 |
+| 7 | POST /auth/register JSON rusak | 400 |
+| 8 | POST /auth/login kredensial benar | 200 |
+| 9 | POST /auth/login email huruf besar | 200 |
+| 10 | POST /auth/login password salah | 401 |
+| 11 | POST /auth/login email tidak terdaftar | 401 |
+| 12 | POST /auth/login tanpa password | 400 |
+| 13 | POST /auth/login password pendek yang salah | 401 |
+| 14 | GET /peralatan (fitur lama tetap jalan) | 200 |
+
+Bukti hash: kolom `passwordHash` berisi `scrypt$salt$derivedKey`, bukan password asli. Dua akun dengan password yang sama menghasilkan hash yang berbeda karena salt acak.
+
+### Batasan
+
+Kondisi pada Pertemuan 9. JWT dan role ditambahkan pada Pertemuan 10 (lihat di bawah). Belum ada rate limiting, verifikasi email, atau reset password.
+
+## Authorization (Pertemuan 10)
+
+Login menerbitkan access token JWT berisi `sub` dan `role`. Semua endpoint `/peralatan` wajib memakai header `Authorization: Bearer <token>`, termasuk untuk contoh curl peralatan di atas.
+
+| Endpoint | mahasiswa | staf | Tanpa token |
+|:--|:--|:--|:--|
+| GET /auth/me | 200 | 200 | 401 |
+| GET /peralatan dan /peralatan/:id | 200 | 200 | 401 |
+| POST /peralatan | 403 | 201 | 401 |
+| PATCH /peralatan/:id | 403 | 200 | 401 |
+| DELETE /peralatan/:id | 403 | 204 | 401 |
+
+Registrasi publik selalu memberi role `mahasiswa` dan menolak field `role` (400). Role `staf` diberikan secara lokal, lalu login ulang:
+
+    node --experimental-strip-types set-role.ts email@contoh.test staf
+
+### Menjalankan
+
+    npm install
+    npx prisma migrate dev
+    npx prisma generate
+    node buat-secret.mjs
+    npm start
+
+`JWT_SECRET` (minimal 32 byte) dan `JWT_EXPIRES_IN` dibaca dari `.env` yang tidak di-commit.
+
+### Pengujian
+
+    node --experimental-strip-types uji-p10.ts
+
+Hasil: 20 dari 20 skenario lolos.
+
+| No | Skenario | Status |
+|:--|:--|:--|
+| 1 | Register dengan field role | 400 |
+| 2, 3 | Register dua akun | 201 |
+| 4 | Login password salah | 401 |
+| 5, 6 | Login mahasiswa dan staf | 200 |
+| 7 | GET /auth/me dengan token | 200 |
+| 8, 9 | GET /auth/me dan /peralatan tanpa token | 401 |
+| 10 | GET /peralatan token mahasiswa | 200 |
+| 11 sampai 14 | Signature diubah, payload diubah, token kedaluwarsa, secret lain | 401 |
+| 15, 17, 19 | POST, PATCH, DELETE oleh mahasiswa | 403 |
+| 16, 18, 20 | POST, PATCH, DELETE oleh staf | 201, 200, 204 |
+
+### Batasan
+
+Role dibaca dari token, jadi pencabutan role baru berlaku setelah token kedaluwarsa (bawaan 15 menit). Belum ada refresh token, pencabutan token, atau rate limiting.
