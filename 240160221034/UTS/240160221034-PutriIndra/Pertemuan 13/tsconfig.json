@@ -1,3 +1,4 @@
+
 {
   "compilerOptions": {
     "target": "ES2022",
@@ -6,11 +7,18 @@
     "outDir": "dist",
     "rootDir": ".",
     "strict": false,
-    "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
   },
-  "include": ["*.ts"],
-  "exclude": ["node_modules", "prisma/generated"]
+  "include": [
+    "*.ts",
+    "src/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "prisma/generated"
+  ]
 }
