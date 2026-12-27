@@ -1,0 +1,1349 @@
+openapi: 3.0.3
+info:
+  title: API Sistem Perpustakaan - Mini Project Kelompok
+  version: 2.0.0
+  description: |
+    Dokumentasi resmi OpenAPI 3.0.3 untuk REST API Sistem Informasi Perpustakaan.
+    Mencakup endpoint Health Check, Autentikasi (Register & Login JWT), Manajemen Buku,
+    Manajemen Pengguna, serta Peminjaman dan Pengembalian Buku.
+    Seluruh respons error terstandarisasi memuat `status`, `code`, `message`, opsional `details`, dan `requestId`.
+  contact:
+    name: Rasya Putri Ramadhani (240160221055)
+    email: staf@test.com
+  license:
+    name: ISC
+
+servers:
+  - url: http://localhost:3000
+    description: Server pengembangan lokal (database dev.db)
+
+tags:
+  - name: Health
+    description: Pemeriksaan kesehatan server dan pelacakan X-Request-Id
+  - name: Autentikasi
+    description: Registrasi akun baru dan autentikasi berbasis JWT
+  - name: Buku
+    description: Pengelolaan katalog dan stok buku perpustakaan
+  - name: Pengguna
+    description: Pengelolaan akun anggota perpustakaan (khusus staf)
+  - name: Pinjaman
+    description: Transaksi peminjaman dan pengembalian buku
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT Bearer yang diperoleh dari POST /auth/login
+
+  parameters:
+    IdBukuPath:
+      name: id
+      in: path
+      required: true
+      description: ID numerik positif buku (>= 1)
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
+    IdPinjamanPath:
+      name: id
+      in: path
+      required: true
+      description: ID numerik positif transaksi pinjaman (>= 1)
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
+
+  schemas:
+    ErrorCode:
+      type: string
+      description: Daftar kode error terstandar pada aplikasi (AppError & middleware global)
+      enum:
+        - VALIDATION_ERROR
+        - NOT_FOUND
+        - UNAUTHORIZED
+        - FORBIDDEN
+        - CONFLICT
+        - PAYLOAD_TOO_LARGE
+        - BAD_REQUEST
+        - TOO_MANY_REQUESTS
+        - DATABASE_ERROR
+        - INTERNAL_SERVER_ERROR
+      example: VALIDATION_ERROR
+
+    ResponsError:
+      type: object
+      description: Kontrak respons error terstandar yang wajib menyertakan status, code, message, dan requestId (serta details bila tersedia)
+      required:
+        - status
+        - code
+        - message
+        - requestId
+      properties:
+        status:
+          type: string
+          enum:
+            - error
+          example: error
+        code:
+          $ref: "#/components/schemas/ErrorCode"
+        message:
+          type: string
+          minLength: 1
+          description: Pesan error yang ramah dibaca
+          example: Buku dengan ID 999999 tidak ditemukan
+        details:
+          type: object
+          additionalProperties: true
+          description: Detail tambahan error (misalnya field yang gagal validasi atau resource terkait)
+          example:
+            resource: buku
+            id: 999999
+        requestId:
+          type: string
+          minLength: 1
+          description: Pengenal unik request (selaras dengan header HTTP X-Request-Id)
+          example: 550e8400-e29b-41d4-a716-446655440000
+      example:
+        status: error
+        code: NOT_FOUND
+        message: Buku dengan ID 999999 tidak ditemukan
+        details:
+          resource: buku
+          id: 999999
+        requestId: 550e8400-e29b-41d4-a716-446655440000
+
+    ResponsHealth:
+      type: object
+      required:
+        - status
+        - message
+        - requestId
+      properties:
+        status:
+          type: string
+          enum:
+            - OK
+          example: OK
+        message:
+          type: string
+          minLength: 1
+          example: Server berjalan dengan baik
+        requestId:
+          type: string
+          minLength: 1
+          example: 550e8400-e29b-41d4-a716-446655440000
+      example:
+        status: OK
+        message: Server berjalan dengan baik
+        requestId: 550e8400-e29b-41d4-a716-446655440000
+
+    ResponsReady:
+      type: object
+      required:
+        - status
+        - message
+        - database
+        - requestId
+      properties:
+        status:
+          type: string
+          enum:
+            - READY
+            - NOT_READY
+          example: READY
+        message:
+          type: string
+          minLength: 1
+          example: Server siap menerima trafik
+        database:
+          type: string
+          enum:
+            - connected
+            - disconnected
+            - error
+          example: connected
+        requestId:
+          type: string
+          minLength: 1
+          example: 550e8400-e29b-41d4-a716-446655440000
+      example:
+        status: READY
+        message: Server siap menerima trafik
+        database: connected
+        requestId: 550e8400-e29b-41d4-a716-446655440000
+
+    RegisterRequest:
+      type: object
+      description: Payload pendaftaran akun pengguna baru
+      required:
+        - nama
+        - email
+        - password
+      properties:
+        nama:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Pengguna Baru
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: pengguna.baru@test.com
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          example: PasswordAman123!
+      example:
+        nama: Pengguna Baru
+        email: pengguna.baru@test.com
+        password: PasswordAman123!
+
+    LoginRequest:
+      type: object
+      description: Payload autentikasi email dan password
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: staf@test.com
+        password:
+          type: string
+          minLength: 1
+          maxLength: 72
+          example: StaffPassword123!
+      example:
+        email: staf@test.com
+        password: StaffPassword123!
+
+    PenggunaProfil:
+      type: object
+      description: Informasi akun pengguna tanpa passwordHash
+      required:
+        - id
+        - nama
+        - email
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        nama:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Petugas Perpustakaan
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: staf@test.com
+        role:
+          type: string
+          enum:
+            - pengguna
+            - staf
+          example: staf
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-12-12T03:00:00.000Z"
+      example:
+        id: 1
+        nama: Petugas Perpustakaan
+        email: staf@test.com
+        role: staf
+        createdAt: "2026-12-12T03:00:00.000Z"
+
+    PenggunaBaru:
+      type: object
+      description: Payload pembuatan akun anggota oleh staf
+      required:
+        - nama
+        - email
+      properties:
+        nama:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Anggota Baru
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: anggota.baru@test.com
+      example:
+        nama: Anggota Baru
+        email: anggota.baru@test.com
+
+    Buku:
+      type: object
+      description: Entitas buku perpustakaan
+      required:
+        - id
+        - judul
+        - penulis
+        - tahun
+        - stok
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        judul:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Laskar Pelangi
+        penulis:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Andrea Hirata
+        tahun:
+          type: integer
+          minimum: 1000
+          maximum: 2100
+          example: 2005
+        stok:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          example: 5
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-12-12T03:00:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-12-12T03:00:00.000Z"
+      example:
+        id: 1
+        judul: Laskar Pelangi
+        penulis: Andrea Hirata
+        tahun: 2005
+        stok: 5
+        createdAt: "2026-12-12T03:00:00.000Z"
+        updatedAt: "2026-12-12T03:00:00.000Z"
+
+    BukuBaru:
+      type: object
+      description: Payload pembuatan buku baru oleh staf
+      required:
+        - judul
+        - penulis
+        - tahun
+      properties:
+        judul:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Clean Code
+        penulis:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Robert C. Martin
+        tahun:
+          type: integer
+          minimum: 1000
+          maximum: 2100
+          example: 2008
+        stok:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
+          example: 5
+      example:
+        judul: Clean Code
+        penulis: Robert C. Martin
+        tahun: 2008
+        stok: 5
+
+    BukuUpdate:
+      type: object
+      description: Payload parsial pembaruan data buku (minimal satu field diisi)
+      minProperties: 1
+      properties:
+        judul:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Clean Code Edisi Revisi
+        penulis:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Robert C. Martin
+        tahun:
+          type: integer
+          minimum: 1000
+          maximum: 2100
+          example: 2009
+        stok:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          example: 8
+      example:
+        stok: 8
+
+    BukuRingkas:
+      type: object
+      description: Ringkasan informasi buku pada objek pinjaman
+      required:
+        - id
+        - judul
+        - penulis
+        - tahun
+        - stok
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        judul:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Laskar Pelangi
+        penulis:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Andrea Hirata
+        tahun:
+          type: integer
+          minimum: 1000
+          maximum: 2100
+          example: 2005
+        stok:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          example: 4
+
+    PenggunaRingkas:
+      type: object
+      description: Ringkasan informasi peminjam pada objek pinjaman
+      required:
+        - id
+        - nama
+        - email
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 2
+        nama:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Anggota Perpustakaan
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: user@test.com
+
+    PinjamanBaru:
+      type: object
+      description: Payload permintaan peminjaman buku
+      required:
+        - bukuId
+      properties:
+        bukuId:
+          type: integer
+          minimum: 1
+          example: 1
+      example:
+        bukuId: 1
+
+    Pinjaman:
+      type: object
+      description: Entitas transaksi peminjaman dan pengembalian buku beserta relasi buku dan pengguna
+      required:
+        - id
+        - bukuId
+        - penggunaId
+        - tanggalPinjam
+        - tanggalKembali
+        - buku
+        - pengguna
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        bukuId:
+          type: integer
+          minimum: 1
+          example: 1
+        penggunaId:
+          type: integer
+          minimum: 1
+          example: 2
+        tanggalPinjam:
+          type: string
+          format: date-time
+          example: "2026-12-12T03:00:00.000Z"
+        tanggalKembali:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+        buku:
+          $ref: "#/components/schemas/BukuRingkas"
+        pengguna:
+          $ref: "#/components/schemas/PenggunaRingkas"
+      example:
+        id: 1
+        bukuId: 1
+        penggunaId: 2
+        tanggalPinjam: "2026-12-12T03:00:00.000Z"
+        tanggalKembali: null
+        buku:
+          id: 1
+          judul: Laskar Pelangi
+          penulis: Andrea Hirata
+          tahun: 2005
+          stok: 4
+        pengguna:
+          id: 2
+          nama: Anggota Perpustakaan
+          email: user@test.com
+
+    ResponsRegister:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Registrasi berhasil
+        data:
+          $ref: "#/components/schemas/PenggunaProfil"
+      example:
+        status: success
+        message: Registrasi berhasil
+        data:
+          id: 3
+          nama: Pengguna Baru
+          email: pengguna.baru@test.com
+          role: pengguna
+          createdAt: "2026-12-12T03:00:00.000Z"
+
+    ResponsLogin:
+      type: object
+      required:
+        - status
+        - message
+        - token
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Login berhasil
+        token:
+          type: string
+          minLength: 10
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInJvbGUiOiJzdGFmIn0.signature
+        data:
+          $ref: "#/components/schemas/PenggunaProfil"
+      example:
+        status: success
+        message: Login berhasil
+        token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInJvbGUiOiJzdGFmIn0.signature
+        data:
+          id: 1
+          nama: Petugas Perpustakaan
+          email: staf@test.com
+          role: staf
+
+    ResponsBuku:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Data buku berhasil diambil
+        data:
+          $ref: "#/components/schemas/Buku"
+      example:
+        status: success
+        message: Data buku berhasil diambil
+        data:
+          id: 1
+          judul: Laskar Pelangi
+          penulis: Andrea Hirata
+          tahun: 2005
+          stok: 5
+          createdAt: "2026-12-12T03:00:00.000Z"
+          updatedAt: "2026-12-12T03:00:00.000Z"
+
+    ResponsDaftarBuku:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Data buku berhasil diambil
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Buku"
+      example:
+        status: success
+        message: Data buku berhasil diambil
+        data:
+          - id: 1
+            judul: Laskar Pelangi
+            penulis: Andrea Hirata
+            tahun: 2005
+            stok: 5
+            createdAt: "2026-12-12T03:00:00.000Z"
+            updatedAt: "2026-12-12T03:00:00.000Z"
+
+    ResponsHapusBuku:
+      type: object
+      required:
+        - status
+        - message
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Buku dengan ID 1 berhasil dihapus
+      example:
+        status: success
+        message: Buku dengan ID 1 berhasil dihapus
+
+    ResponsPengguna:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Pengguna berhasil ditambahkan
+        data:
+          $ref: "#/components/schemas/PenggunaProfil"
+      example:
+        status: success
+        message: Pengguna berhasil ditambahkan
+        data:
+          id: 3
+          nama: Anggota Baru
+          email: anggota.baru@test.com
+          role: pengguna
+          createdAt: "2026-12-12T03:00:00.000Z"
+
+    ResponsDaftarPengguna:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Data pengguna berhasil diambil
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PenggunaProfil"
+      example:
+        status: success
+        message: Data pengguna berhasil diambil
+        data:
+          - id: 1
+            nama: Petugas Perpustakaan
+            email: staf@test.com
+            role: staf
+            createdAt: "2026-12-12T03:00:00.000Z"
+
+    ResponsPinjaman:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Peminjaman berhasil dicatat
+        data:
+          $ref: "#/components/schemas/Pinjaman"
+      example:
+        status: success
+        message: Peminjaman berhasil dicatat
+        data:
+          id: 1
+          bukuId: 1
+          penggunaId: 2
+          tanggalPinjam: "2026-12-12T03:00:00.000Z"
+          tanggalKembali: null
+          buku:
+            id: 1
+            judul: Laskar Pelangi
+            penulis: Andrea Hirata
+            tahun: 2005
+            stok: 4
+          pengguna:
+            id: 2
+            nama: Anggota Perpustakaan
+            email: user@test.com
+
+    ResponsDaftarPinjaman:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Data pinjaman berhasil diambil
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Pinjaman"
+      example:
+        status: success
+        message: Data pinjaman berhasil diambil
+        data:
+          - id: 1
+            bukuId: 1
+            penggunaId: 2
+            tanggalPinjam: "2026-12-12T03:00:00.000Z"
+            tanggalKembali: null
+            buku:
+              id: 1
+              judul: Laskar Pelangi
+              penulis: Andrea Hirata
+              tahun: 2005
+              stok: 4
+            pengguna:
+              id: 2
+              nama: Anggota Perpustakaan
+              email: user@test.com
+
+  responses:
+    BadRequestError:
+      description: Permintaan tidak valid (VALIDATION_ERROR atau BAD_REQUEST)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResponsError"
+          example:
+            status: error
+            code: VALIDATION_ERROR
+            message: Judul buku harus antara 3–100 karakter
+            details:
+              field: judul
+              min: 3
+              max: 100
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+    UnauthorizedError:
+      description: Autentikasi gagal atau token Bearer tidak tersedia/kadaluwarsa
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResponsError"
+          example:
+            status: error
+            code: UNAUTHORIZED
+            message: Token autentikasi tidak ditemukan
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+    ForbiddenError:
+      description: Pengguna terautentikasi tetapi tidak memiliki izin role untuk operasi ini
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResponsError"
+          example:
+            status: error
+            code: FORBIDDEN
+            message: Akses ditolak untuk role ini
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+    NotFoundError:
+      description: Resource yang diminta tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResponsError"
+          example:
+            status: error
+            code: NOT_FOUND
+            message: Buku dengan ID 999999 tidak ditemukan
+            details:
+              resource: buku
+              id: 999999
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+    ConflictError:
+      description: Terjadi konflik data atau status resource (duplikasi email, stok habis, sudah dikembalikan)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResponsError"
+          example:
+            status: error
+            code: CONFLICT
+            message: Stok buku habis
+            details:
+              resource: buku
+              id: 2
+              reason: out_of_stock
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+    PayloadTooLargeError:
+      description: Ukuran request body melebihi batas maksimal 10 KB
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResponsError"
+          example:
+            status: error
+            code: PAYLOAD_TOO_LARGE
+            message: Ukuran permintaan melebihi batas yang diizinkan (maks 10 KB)
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+    TooManyRequestsError:
+      description: Melebihi batas laju permintaan (rate limiter)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResponsError"
+          example:
+            status: error
+            code: TOO_MANY_REQUESTS
+            message: Terlalu banyak permintaan dari IP ini. Coba lagi dalam 15 menit.
+            details:
+              windowMs: 900000
+              limit: 20
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+    InternalServerError:
+      description: Kesalahan internal pada server atau database
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResponsError"
+          example:
+            status: error
+            code: INTERNAL_SERVER_ERROR
+            message: Terjadi kesalahan internal pada server
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Liveness probe server API
+      description: Mengembalikan status hidup proses HTTP server dan requestId untuk pelacakan.
+      responses:
+        "200":
+          description: Server berjalan dengan normal
+          headers:
+            X-Request-Id:
+              description: ID unik request untuk korelasi log
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsHealth"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /ready:
+    get:
+      tags:
+        - Health
+      summary: Readiness probe server dan koneksi database
+      description: Memverifikasi server tidak sedang shutdown dan koneksi database SQLite (dev.db) siap melayani trafik.
+      responses:
+        "200":
+          description: Server dan database siap menerima trafik
+          headers:
+            X-Request-Id:
+              description: ID unik request untuk korelasi log
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsReady"
+        "503":
+          description: Server belum siap atau sedang dalam proses shutdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsReady"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+
+  /auth/register:
+    post:
+      tags:
+        - Autentikasi
+      summary: Mendaftarkan akun pengguna baru
+      description: Membuat pengguna baru dengan role default `pengguna`. Dibatasi rate limiter 5 request / 15 menit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Registrasi berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsRegister"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLargeError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /auth/login:
+    post:
+      tags:
+        - Autentikasi
+      summary: Login pengguna untuk memperoleh token JWT
+      description: Memverifikasi email dan password lalu menerbitkan JWT Bearer token. Dibatasi rate limiter 5 request / 15 menit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsLogin"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLargeError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /api/buku:
+    get:
+      tags:
+        - Buku
+      summary: Mengambil daftar buku
+      description: Mengembalikan seluruh buku dengan filter opsional `penulis` dan `stok`. Dapat diakses oleh role `pengguna` dan `staf`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: penulis
+          in: query
+          required: false
+          description: Filter nama penulis (substring case-sensitive sesuai dukungan SQLite/Prisma)
+          schema:
+            type: string
+            maxLength: 100
+        - name: stok
+          in: query
+          required: false
+          description: Filter ketersediaan stok buku (`tersedia` untuk stok > 0, `habis` untuk stok = 0)
+          schema:
+            type: string
+            enum:
+              - tersedia
+              - habis
+      responses:
+        "200":
+          description: Daftar buku berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsDaftarBuku"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    post:
+      tags:
+        - Buku
+      summary: Menambahkan buku baru (khusus staf)
+      description: Menambahkan buku baru ke koleksi perpustakaan. Hanya role `staf` yang diizinkan.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BukuBaru"
+      responses:
+        "201":
+          description: Buku berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsBuku"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLargeError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /api/buku/{id}:
+    get:
+      tags:
+        - Buku
+      summary: Mengambil detail buku berdasarkan ID
+      description: Mengembalikan detail satu buku sesuai ID. Dapat diakses oleh `pengguna` dan `staf`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdBukuPath"
+      responses:
+        "200":
+          description: Detail buku ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsBuku"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    patch:
+      tags:
+        - Buku
+      summary: Memperbarui data buku berdasarkan ID (khusus staf)
+      description: Memperbarui sebagian atau seluruh atribut buku (`judul`, `penulis`, `tahun`, `stok`).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdBukuPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BukuUpdate"
+      responses:
+        "200":
+          description: Data buku berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsBuku"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLargeError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    delete:
+      tags:
+        - Buku
+      summary: Menghapus buku berdasarkan ID (khusus staf)
+      description: Menghapus buku yang tidak sedang terikat constraint peminjaman.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdBukuPath"
+      responses:
+        "200":
+          description: Buku berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsHapusBuku"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /pengguna:
+    get:
+      tags:
+        - Pengguna
+      summary: Mengambil daftar pengguna (khusus staf)
+      description: Mengembalikan seluruh akun pengguna tanpa menyertakan field sensitif `passwordHash`.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Daftar pengguna berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsDaftarPengguna"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    post:
+      tags:
+        - Pengguna
+      summary: Menambahkan akun pengguna baru oleh staf
+      description: Menambahkan data anggota baru dengan validasi nama, format email, dan duplikasi email.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PenggunaBaru"
+      responses:
+        "201":
+          description: Pengguna berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsPengguna"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLargeError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /pinjaman:
+    get:
+      tags:
+        - Pinjaman
+      summary: Mengambil daftar transaksi peminjaman (khusus staf)
+      description: Mengembalikan daftar seluruh peminjaman dengan filter opsional status (`aktif` atau `selesai`).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Filter status pengembalian (`aktif` jika belum kembali, `selesai` jika sudah kembali)
+          schema:
+            type: string
+            enum:
+              - aktif
+              - selesai
+      responses:
+        "200":
+          description: Daftar pinjaman berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsDaftarPinjaman"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    post:
+      tags:
+        - Pinjaman
+      summary: Mencatat peminjaman buku baru
+      description: Meminjam satu eksemplar buku menggunakan transaksi atomik untuk mengurangi stok buku. Dapat diakses oleh `pengguna` dan `staf`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PinjamanBaru"
+      responses:
+        "201":
+          description: Peminjaman berhasil dicatat dan stok buku berkurang 1
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsPinjaman"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLargeError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /pinjaman/{id}/kembali:
+    patch:
+      tags:
+        - Pinjaman
+      summary: Memproses pengembalian buku (khusus staf)
+      description: Mengisi `tanggalKembali` pada transaksi peminjaman dan menambah kembali stok buku secara atomik.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdPinjamanPath"
+      responses:
+        "200":
+          description: Buku berhasil dikembalikan dan stok bertambah 1
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsPinjaman"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"

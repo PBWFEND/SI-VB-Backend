@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1347.4354999999998 792.45" width="1347.4354999999998" height="792.45" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="Client" x1="70" y1="92.45" x2="70" y2="762.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Ctrl" x1="312.30199999999996" y1="70" x2="312.30199999999996" y2="762.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Crypto" x1="673.6659999999999" y1="70" x2="673.6659999999999" y2="762.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Svc" x1="958.4039999999999" y1="70" x2="958.4039999999999" y2="762.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="DB" x1="1245.2559999999999" y1="70" x2="1245.2559999999999" y2="762.45" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="Client" data-to="Ctrl" data-label="POST /pengguna (nama, email, nim, password)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="70" y1="112.45" x2="312.30199999999996" y2="112.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="70.15099999999998" y="94.3" width="242" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="191.15099999999998" y="102.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">POST /pengguna (nama, email, nim, password)</text>
+</g>
+<g class="message" data-from="Ctrl" data-to="Ctrl" data-label="Validasi tipe, format email, NIM 8-15 digit, min panjang password" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="312.30199999999996,152.45 342.30199999999996,152.45 342.30199999999996,172.45 312.30199999999996,172.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="347.30199999999996" y="154.29999999999998" width="323" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="350.30199999999996" y="162.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Validasi tipe, format email, NIM 8-15 digit, min panjang password</text>
+</g>
+<g class="message" data-from="Ctrl" data-to="Svc" data-label="Cek email dan NIM unik" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="312.30199999999996" y1="222.45" x2="958.4039999999999" y2="222.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="572.853" y="204.29999999999998" width="125" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="635.353" y="212.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Cek email dan NIM unik</text>
+</g>
+<g class="message" data-from="Svc" data-to="DB" data-label="SELECT by email dan nim" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="958.4039999999999" y1="262.45" x2="1245.2559999999999" y2="262.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="1032.33" y="244.29999999999998" width="139" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1101.83" y="252.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">SELECT by email dan nim</text>
+</g>
+<g class="message" data-from="DB" data-to="Svc" data-label="Tidak ditemukan duplikat" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="1245.2559999999999" y1="302.45" x2="958.4039999999999" y2="302.45" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="1034.33" y="284.3" width="135" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1101.83" y="292.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Tidak ditemukan duplikat</text>
+</g>
+<g class="message" data-from="Ctrl" data-to="Crypto" data-label="hashPassword(password)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="312.30199999999996" y1="342.45" x2="673.6659999999999" y2="342.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="419.4839999999999" y="324.3" width="147" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="492.9839999999999" y="332.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">hashPassword(password)</text>
+</g>
+<g class="message" data-from="Crypto" data-to="Crypto" data-label="randomBytes(16) -&gt; salt hex unik" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="673.6659999999999,382.45 703.6659999999999,382.45 703.6659999999999,402.45 673.6659999999999,402.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="708.6659999999999" y="384.3" width="171" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="711.6659999999999" y="392.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">randomBytes(16) -&gt; salt hex unik</text>
+</g>
+<g class="message" data-from="Crypto" data-to="Crypto" data-label="scrypt(password, salt, 64) -&gt; derivedKey hex" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="673.6659999999999,452.45 703.6659999999999,452.45 703.6659999999999,472.45 673.6659999999999,472.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="708.6659999999999" y="454.3" width="238" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="711.6659999999999" y="462.45" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">scrypt(password, salt, 64) -&gt; derivedKey hex</text>
+</g>
+<g class="message" data-from="Crypto" data-to="Ctrl" data-label="scrypt:salt:hash" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="673.6659999999999" y1="522.45" x2="312.30199999999996" y2="522.45" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="446.9839999999999" y="504.30000000000007" width="92" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="492.9839999999999" y="512.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">scrypt:salt:hash</text>
+</g>
+<g class="message" data-from="Ctrl" data-to="Svc" data-label="createPengguna(nama, email, nim, passwordHash)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="312.30199999999996" y1="562.45" x2="958.4039999999999" y2="562.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="502.35299999999995" y="544.3000000000001" width="266" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="635.353" y="552.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">createPengguna(nama, email, nim, passwordHash)</text>
+</g>
+<g class="message" data-from="Svc" data-to="DB" data-label="INSERT Pengguna (select publik tanpa passwordHash)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="958.4039999999999" y1="602.45" x2="1245.2559999999999" y2="602.45" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <rect x="956.3299999999999" y="584.3000000000001" width="291" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1101.83" y="592.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">INSERT Pengguna (select publik tanpa passwordHash)</text>
+</g>
+<g class="message" data-from="DB" data-to="Svc" data-label="Data publik pengguna" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="1245.2559999999999" y1="642.45" x2="958.4039999999999" y2="642.45" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="1042.33" y="624.3000000000001" width="119" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="1101.83" y="632.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Data publik pengguna</text>
+</g>
+<g class="message" data-from="Svc" data-to="Ctrl" data-label="id, nama, email, nim, createdAt, updatedAt" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="958.4039999999999" y1="682.45" x2="312.30199999999996" y2="682.45" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="528.353" y="664.3000000000001" width="214" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="635.353" y="672.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">id, nama, email, nim, createdAt, updatedAt</text>
+</g>
+<g class="message" data-from="Ctrl" data-to="Client" data-label="201 Created (tanpa password, hash, atau salt)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="312.30199999999996" y1="722.45" x2="70" y2="722.45" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <rect x="72.65099999999998" y="704.3000000000001" width="237" height="16.3" rx="2" ry="2" fill="var(--bg)" />
+  <text x="191.15099999999998" y="712.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">201 Created (tanpa password, hash, atau salt)</text>
+</g>
+<g class="actor" data-id="Client" data-label="Client" data-type="actor">
+  <g transform="translate(52,32) scale(1.5)">
+    <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M15 10C15 11.6569 13.6569 13 12 13C10.3431 13 9 11.6569 9 10C9 8.34315 10.3431 7 12 7C13.6569 7 15 8.34315 15 10Z" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+    <path d="M5.62842 18.3563C7.08963 17.0398 9.39997 16 12 16C14.6 16 16.9104 17.0398 18.3716 18.3563" fill="none" stroke="var(--_line)" stroke-width="0.6666666666666666" />
+  </g>
+  <text x="70" y="84" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Client</text>
+</g>
+<g class="actor" data-id="Ctrl" data-label="pengguna.controller" data-type="participant">
+  <rect x="235.30599999999995" y="30" width="153.99200000000002" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="312.30199999999996" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">pengguna.controller</text>
+</g>
+<g class="actor" data-id="Crypto" data-label="utils/password (scrypt)" data-type="participant">
+  <rect x="589.26" y="30" width="168.81199999999998" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="673.6659999999999" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">utils/password (scrypt)</text>
+</g>
+<g class="actor" data-id="Svc" data-label="pengguna.service" data-type="participant">
+  <rect x="887.3359999999999" y="30" width="142.136" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="958.4039999999999" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">pengguna.service</text>
+</g>
+<g class="actor" data-id="DB" data-label="SQLite (Pengguna)" data-type="participant">
+  <rect x="1173.0765" y="30" width="144.35899999999998" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1245.2559999999999" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">SQLite (Pengguna)</text>
+</g>
+</svg>

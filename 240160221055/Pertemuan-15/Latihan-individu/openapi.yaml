@@ -1,0 +1,729 @@
+openapi: 3.0.3
+info:
+  title: API Sistem Perpustakaan (Latihan Individu)
+  version: 2.0.0
+  description: |
+    Dokumentasi OpenAPI 3.0.3 untuk API Perpustakaan pada folder Latihan-individu.
+    Mencakup endpoint autentikasi, health check, dan pengelolaan buku (termasuk field opsional `penerbit`,
+    status `429` pada `POST /api/buku`, contoh `ResponsError` dengan kode `INTERNAL`,
+    `maxLength` judul `50`, serta dokumentasi `DELETE /api/buku/{id}`).
+  contact:
+    name: Rasya Putri Ramadhani (240160221055)
+
+servers:
+  - url: http://localhost:3000
+    description: Server pengembangan lokal (database dev.db)
+
+tags:
+  - name: Health
+    description: Pemeriksaan status kesehatan server
+  - name: Autentikasi
+    description: Registrasi pengguna baru dan login JWT
+  - name: Buku
+    description: Manajemen koleksi buku perpustakaan
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT yang diperoleh dari endpoint POST /auth/login
+
+  parameters:
+    IdBukuPath:
+      name: id
+      in: path
+      required: true
+      description: ID numerik positif buku
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
+
+  schemas:
+    BukuBaru:
+      type: object
+      description: Payload untuk menambahkan buku baru
+      required:
+        - judul
+        - penulis
+        - tahun
+      properties:
+        judul:
+          type: string
+          minLength: 3
+          maxLength: 50
+          description: Judul buku (diubah menjadi maxLength 50 pada dokumen untuk eksperimen kontrak)
+          example: Clean Code
+        penulis:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: Nama penulis buku
+          example: Robert C. Martin
+        tahun:
+          type: integer
+          minimum: 1000
+          maximum: 2100
+          description: Tahun terbit buku
+          example: 2008
+        stok:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
+          description: Jumlah stok buku yang tersedia
+          example: 5
+        penerbit:
+          type: string
+          nullable: true
+          minLength: 2
+          maxLength: 100
+          description: Nama penerbit buku (opsional)
+          example: Prentice Hall
+      example:
+        judul: Clean Code
+        penulis: Robert C. Martin
+        tahun: 2008
+        stok: 5
+        penerbit: Prentice Hall
+
+    BukuUpdate:
+      type: object
+      description: Payload parsial untuk memperbarui data buku (minimal satu field)
+      minProperties: 1
+      properties:
+        judul:
+          type: string
+          minLength: 3
+          maxLength: 50
+          example: Clean Code Edisi Revisi
+        penulis:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Robert C. Martin
+        tahun:
+          type: integer
+          minimum: 1000
+          maximum: 2100
+          example: 2009
+        stok:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          example: 10
+        penerbit:
+          type: string
+          nullable: true
+          minLength: 2
+          maxLength: 100
+          example: Prentice Hall
+      example:
+        stok: 10
+        penerbit: Prentice Hall
+
+    Buku:
+      type: object
+      description: Entitas buku yang tersimpan di database
+      required:
+        - id
+        - judul
+        - penulis
+        - tahun
+        - stok
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        judul:
+          type: string
+          minLength: 3
+          maxLength: 50
+          example: Laskar Pelangi
+        penulis:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Andrea Hirata
+        tahun:
+          type: integer
+          minimum: 1000
+          maximum: 2100
+          example: 2005
+        stok:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          example: 5
+        penerbit:
+          type: string
+          nullable: true
+          minLength: 2
+          maxLength: 100
+          description: Nama penerbit buku (opsional, dapat bernilai null)
+          example: Bentang Pustaka
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-12-12T03:00:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-12-12T03:00:00.000Z"
+      example:
+        id: 1
+        judul: Laskar Pelangi
+        penulis: Andrea Hirata
+        tahun: 2005
+        stok: 5
+        penerbit: Bentang Pustaka
+        createdAt: "2026-12-12T03:00:00.000Z"
+        updatedAt: "2026-12-12T03:00:00.000Z"
+
+    RegisterRequest:
+      type: object
+      required:
+        - nama
+        - email
+        - password
+      properties:
+        nama:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Pengguna Baru
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: baru@test.com
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          example: PasswordAman123!
+      example:
+        nama: Pengguna Baru
+        email: baru@test.com
+        password: PasswordAman123!
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: staf@test.com
+        password:
+          type: string
+          minLength: 1
+          maxLength: 72
+          example: StaffPassword123!
+      example:
+        email: staf@test.com
+        password: StaffPassword123!
+
+    PenggunaProfil:
+      type: object
+      required:
+        - id
+        - nama
+        - email
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        nama:
+          type: string
+          example: Petugas Perpustakaan
+        email:
+          type: string
+          format: email
+          example: staf@test.com
+        role:
+          type: string
+          enum:
+            - pengguna
+            - staf
+          example: staf
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-12-12T03:00:00.000Z"
+
+    ResponsHealth:
+      type: object
+      required:
+        - status
+        - message
+        - requestId
+      properties:
+        status:
+          type: string
+          enum:
+            - OK
+          example: OK
+        message:
+          type: string
+          example: Server berjalan dengan baik
+        requestId:
+          type: string
+          example: 550e8400-e29b-41d4-a716-446655440000
+
+    ResponsLogin:
+      type: object
+      required:
+        - status
+        - message
+        - token
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Login berhasil
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload.signature
+        data:
+          $ref: "#/components/schemas/PenggunaProfil"
+
+    ResponsRegister:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Registrasi berhasil
+        data:
+          $ref: "#/components/schemas/PenggunaProfil"
+
+    ResponsBuku:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Data buku berhasil diambil
+        data:
+          $ref: "#/components/schemas/Buku"
+
+    ResponsDaftarBuku:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          example: success
+        message:
+          type: string
+          example: Data buku berhasil diambil
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Buku"
+
+    ResponsError:
+      type: object
+      description: Format respons error terstandar
+      required:
+        - status
+        - code
+        - message
+        - requestId
+      properties:
+        status:
+          type: string
+          enum:
+            - error
+          example: error
+        code:
+          type: string
+          description: Kode error aplikasi (tidak dibatasi enum sehingga nilai seperti INTERNAL tetap diterima oleh skema)
+          example: INTERNAL
+        message:
+          type: string
+          example: Terjadi kesalahan internal pada server
+        details:
+          type: object
+          additionalProperties: true
+          example:
+            reason: internal_error
+        requestId:
+          type: string
+          minLength: 1
+          example: 550e8400-e29b-41d4-a716-446655440000
+      example:
+        status: error
+        code: INTERNAL
+        message: Terjadi kesalahan internal pada server
+        details:
+          reason: internal_error
+        requestId: 550e8400-e29b-41d4-a716-446655440000
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Memeriksa kesehatan server
+      responses:
+        "200":
+          description: Server berjalan normal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsHealth"
+        "500":
+          description: Kesalahan internal server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+
+  /auth/register:
+    post:
+      tags:
+        - Autentikasi
+      summary: Registrasi pengguna baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Registrasi berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsRegister"
+        "400":
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "409":
+          description: Email sudah terdaftar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "429":
+          description: Terlalu banyak percobaan registrasi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+
+  /auth/login:
+    post:
+      tags:
+        - Autentikasi
+      summary: Login pengguna untuk mendapatkan token JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsLogin"
+        "400":
+          description: Input atau JSON tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "401":
+          description: Email atau password salah
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "429":
+          description: Terlalu banyak percobaan login
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+
+  /api/buku:
+    get:
+      tags:
+        - Buku
+      summary: Mengambil daftar buku
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: judul
+          in: query
+          required: false
+          description: Filter judul buku (case-insensitive)
+          schema:
+            type: string
+            maxLength: 50
+        - name: penulis
+          in: query
+          required: false
+          description: Filter nama penulis
+          schema:
+            type: string
+            maxLength: 100
+        - name: stok
+          in: query
+          required: false
+          description: Filter ketersediaan stok
+          schema:
+            type: string
+            enum:
+              - tersedia
+              - habis
+      responses:
+        "200":
+          description: Daftar buku berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsDaftarBuku"
+        "400":
+          description: Parameter query tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "401":
+          description: Token autentikasi tidak ada atau tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "403":
+          description: Role tidak memiliki izin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "500":
+          description: Kesalahan internal server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+
+    post:
+      tags:
+        - Buku
+      summary: Menambahkan buku baru (khusus staf)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BukuBaru"
+      responses:
+        "201":
+          description: Buku berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsBuku"
+        "400":
+          description: Data buku tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "401":
+          description: Token autentikasi tidak ada atau tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "403":
+          description: Hanya staf yang dapat menambahkan buku
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "429":
+          description: Terlalu banyak permintaan pembuatan buku (contoh pembatasan laju request / rate limit)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+              example:
+                status: error
+                code: TOO_MANY_REQUESTS
+                message: Terlalu banyak permintaan tulis. Coba lagi nanti.
+                details:
+                  windowMs: 900000
+                  limit: 20
+                requestId: 550e8400-e29b-41d4-a716-446655440000
+        "500":
+          description: Kesalahan internal server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+
+  /api/buku/{id}:
+    get:
+      tags:
+        - Buku
+      summary: Mengambil detail buku berdasarkan ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdBukuPath"
+      responses:
+        "200":
+          description: Detail buku ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsBuku"
+        "400":
+          description: ID buku tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "401":
+          description: Autentikasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "404":
+          description: Buku tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+
+    patch:
+      tags:
+        - Buku
+      summary: Memperbarui data buku berdasarkan ID (khusus staf)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdBukuPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BukuUpdate"
+      responses:
+        "200":
+          description: Data buku berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsBuku"
+        "400":
+          description: Input pembaruan tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "401":
+          description: Autentikasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "403":
+          description: Hanya staf yang diizinkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "404":
+          description: Buku tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+
+    delete:
+      tags:
+        - Buku
+      summary: Menghapus buku berdasarkan ID (khusus staf)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdBukuPath"
+      responses:
+        "204":
+          description: Buku berhasil dihapus tanpa konten body
+        "400":
+          description: ID buku tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "401":
+          description: Autentikasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "403":
+          description: Hanya staf yang diizinkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
+        "404":
+          description: Buku tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsError"
