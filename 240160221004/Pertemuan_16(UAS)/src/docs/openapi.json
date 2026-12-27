@@ -1,0 +1,46 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "API Perpustakaan (UAS)", "version": "1.0.0" },
+  "servers": [{ "url": "http://localhost:3015" }],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "code": { "type": "string", "example": "NOT_FOUND" },
+          "message": { "type": "string" },
+          "requestId": { "type": "string" }
+        },
+        "required": ["success", "code", "message", "requestId"]
+      }
+    }
+  },
+  "paths": {
+    "/health": { "get": { "summary": "Liveness", "responses": { "200": { "description": "OK" } } } },
+    "/ready": { "get": { "summary": "Readiness", "responses": { "200": { "description": "Siap" }, "503": { "description": "Tidak siap" } } } },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Login",
+        "responses": {
+          "200": { "description": "Berhasil" },
+          "400": { "description": "Validasi gagal", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "401": { "description": "Kredensial salah", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/api/buku": {
+      "get": { "summary": "Daftar buku (publik)", "responses": { "200": { "description": "OK" } } },
+      "post": { "summary": "Tambah buku (admin)", "security": [{ "BearerAuth": [] }], "responses": { "201": { "description": "Dibuat" }, "403": { "description": "Ditolak", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } } } }
+    },
+    "/api/buku/{id}": {
+      "get": { "summary": "Detail buku", "responses": { "200": { "description": "OK" }, "404": { "description": "Tidak ditemukan", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } } } }
+    },
+    "/api/pinjaman": {
+      "post": { "summary": "Pinjam buku (auth)", "security": [{ "BearerAuth": [] }], "responses": { "201": { "description": "Dibuat" } } }
+    }
+  }
+}
