@@ -30,7 +30,7 @@ app.use(express.json({ limit: "100kb" }));
 app.get("/", (_request, response) => {
   response.status(200).json({
     success: true,
-    message: "API Perpustakaan - Pertemuan 12",
+    message: "API Perpustakaan - Pertemuan 14",
     data: {
       resource: "buku",
       endpoints: [
