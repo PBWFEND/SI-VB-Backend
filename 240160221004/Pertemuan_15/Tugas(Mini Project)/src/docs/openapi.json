@@ -1,0 +1,120 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Perpustakaan (UTS - Pertemuan 14)",
+    "version": "1.0.0",
+    "description": "Dokumentasi API untuk Mini Project Perpustakaan. Mencakup Auth, Buku, dan Pinjaman."
+  },
+  "servers": [{ "url": "http://localhost:3008", "description": "Server Development" }],
+  "tags": [
+    { "name": "Auth", "description": "Operasi Autentikasi" },
+    { "name": "Buku", "description": "Operasi CRUD Buku" },
+    { "name": "Pinjaman", "description": "Operasi Peminjaman Buku" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "example": "error" },
+          "message": { "type": "string", "example": "Pesan error" },
+          "requestId": { "type": "string", "format": "uuid", "example": "550e8400-e29b-41d4-a716-446655440000" }
+        },
+        "required": ["status", "message", "requestId"]
+      },
+      "Buku": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "judul": { "type": "string", "example": "Laskar Pelangi" },
+          "penulis": { "type": "string", "example": "Andrea Hirata" },
+          "tahun": { "type": "integer", "example": 2005 },
+          "stok": { "type": "integer", "example": 5 }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login Pengguna",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "example": "admin@example.com" },
+                  "password": { "type": "string", "example": "rahasia123" }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login berhasil, mengembalikan token JWT" },
+          "400": { "description": "Payload tidak lengkap", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "401": { "description": "Kredensial salah", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/buku": {
+      "get": {
+        "tags": ["Buku"],
+        "summary": "Ambil Daftar Buku",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Daftar buku berhasil diambil" },
+          "401": { "description": "Token tidak valid/tidak ada", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      },
+      "post": {
+        "tags": ["Buku"],
+        "summary": "Tambah Buku Baru (Admin)",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Buku" } } }
+        },
+        "responses": {
+          "201": { "description": "Buku berhasil dibuat" },
+          "400": { "description": "Validasi gagal", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "403": { "description": "Akses ditolak (bukan admin)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/pinjaman": {
+      "post": {
+        "tags": ["Pinjaman"],
+        "summary": "Buat Pinjaman Baru",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bukuId": { "type": "integer", "example": 1 },
+                  "penggunaId": { "type": "integer", "example": 2 }
+                },
+                "required": ["bukuId", "penggunaId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Pinjaman berhasil dibuat" },
+          "400": { "description": "Stok habis / Validasi gagal", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "404": { "description": "Buku/Pengguna tidak ditemukan", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    }
+  }
+}
