@@ -1,0 +1,1905 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API Peralatan Laboratorium",
+    "version": "1.2.0",
+    "description": "REST API peralatan laboratorium dengan JWT dan role."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3008",
+      "description": "Server lokal"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Kesehatan",
+      "description": "Pemeriksaan server"
+    },
+    {
+      "name": "Authentication",
+      "description": "Akun dan token"
+    },
+    {
+      "name": "Peralatan",
+      "description": "Data peralatan laboratorium"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Kesehatan"
+        ],
+        "operationId": "cekKesehatan",
+        "summary": "Memeriksa server hidup",
+        "responses": {
+          "200": {
+            "description": "Server hidup",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsHealth"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Melewati batas permintaan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "Kesehatan"
+        ],
+        "operationId": "cekKesiapan",
+        "summary": "Memeriksa kesiapan menerima trafik (database)",
+        "responses": {
+          "200": {
+            "description": "Siap",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsReady"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Melewati batas permintaan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Belum siap",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsReady"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "daftarAkun",
+        "summary": "Membuat akun mahasiswa",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Akun dibuat",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsPengguna"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak valid atau JSON rusak",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Data sudah ada",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body lebih dari 100kb",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Melewati batas permintaan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "masuk",
+        "summary": "Menukar email dan password dengan token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsLogin"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak valid atau JSON rusak",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak ada, salah, kedaluwarsa, atau kredensial salah",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body lebih dari 100kb",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Melewati batas permintaan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "profilSaya",
+        "summary": "Profil pemilik token",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profil",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsPengguna"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak ada, salah, kedaluwarsa, atau kredensial salah",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Melewati batas permintaan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/peralatan": {
+      "get": {
+        "tags": [
+          "Peralatan"
+        ],
+        "operationId": "daftarPeralatan",
+        "summary": "Daftar peralatan, urut nama",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kondisi",
+            "in": "query",
+            "required": false,
+            "description": "Saring kondisi",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "baik",
+                "rusak",
+                "perbaikan"
+              ]
+            }
+          },
+          {
+            "name": "nama",
+            "in": "query",
+            "required": false,
+            "description": "Potongan nama, tidak membedakan huruf besar dan kecil",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "minJumlah",
+            "in": "query",
+            "required": false,
+            "description": "Jumlah minimum, 0 sampai 10000",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar peralatan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsDaftarPeralatan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak valid atau JSON rusak",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak ada, salah, kedaluwarsa, atau kredensial salah",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Melewati batas permintaan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Peralatan"
+        ],
+        "operationId": "tambahPeralatan",
+        "summary": "Menambah peralatan (staf)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeralatanBaru"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Peralatan dibuat",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsPeralatan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak valid atau JSON rusak",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak ada, salah, kedaluwarsa, atau kredensial salah",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role tidak diizinkan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Data sudah ada",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body lebih dari 100kb",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Melewati batas permintaan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/peralatan/{id}": {
+      "get": {
+        "tags": [
+          "Peralatan"
+        ],
+        "operationId": "detailPeralatan",
+        "summary": "Detail satu peralatan",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bilangan bulat positif",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsPeralatan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak valid atau JSON rusak",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak ada, salah, kedaluwarsa, atau kredensial salah",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Melewati batas permintaan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Peralatan"
+        ],
+        "operationId": "ubahPeralatan",
+        "summary": "Mengubah sebagian data (staf)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bilangan bulat positif",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerubahanPeralatan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Data diubah",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsPeralatan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak valid atau JSON rusak",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak ada, salah, kedaluwarsa, atau kredensial salah",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role tidak diizinkan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Data sudah ada",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body lebih dari 100kb",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Melewati batas permintaan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Peralatan"
+        ],
+        "operationId": "hapusPeralatan",
+        "summary": "Menghapus peralatan (staf)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bilangan bulat positif",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Terhapus, tanpa body",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak valid atau JSON rusak",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak ada, salah, kedaluwarsa, atau kredensial salah",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role tidak diizinkan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Melewati batas permintaan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Sama dengan requestId pada body",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Peralatan": {
+        "type": "object",
+        "required": [
+          "id",
+          "nama",
+          "kode",
+          "kondisi",
+          "jumlah",
+          "merek"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "nama": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100
+          },
+          "kode": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 20,
+            "pattern": "^[A-Za-z0-9-]+$",
+            "description": "Unik, disimpan huruf besar"
+          },
+          "kondisi": {
+            "type": "string",
+            "enum": [
+              "baik",
+              "rusak",
+              "perbaikan"
+            ]
+          },
+          "jumlah": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Bawaan 1"
+          },
+          "merek": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 50
+          }
+        },
+        "example": {
+          "id": 1,
+          "nama": "Mikroskop Binokuler",
+          "kode": "LAB-001",
+          "kondisi": "baik",
+          "jumlah": 5,
+          "merek": "Olympus"
+        }
+      },
+      "PeralatanBaru": {
+        "type": "object",
+        "required": [
+          "nama",
+          "kode",
+          "kondisi"
+        ],
+        "properties": {
+          "nama": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100
+          },
+          "kode": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 20,
+            "pattern": "^[A-Za-z0-9-]+$",
+            "description": "Unik, disimpan huruf besar"
+          },
+          "kondisi": {
+            "type": "string",
+            "enum": [
+              "baik",
+              "rusak",
+              "perbaikan"
+            ]
+          },
+          "jumlah": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Bawaan 1"
+          },
+          "merek": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "description": "Opsional"
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "nama": "Mikroskop Binokuler",
+          "kode": "LAB-001",
+          "kondisi": "baik",
+          "jumlah": 5,
+          "merek": "Olympus"
+        }
+      },
+      "PerubahanPeralatan": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "nama": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100
+          },
+          "kode": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 20,
+            "pattern": "^[A-Za-z0-9-]+$",
+            "description": "Unik, disimpan huruf besar"
+          },
+          "kondisi": {
+            "type": "string",
+            "enum": [
+              "baik",
+              "rusak",
+              "perbaikan"
+            ]
+          },
+          "jumlah": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Bawaan 1"
+          },
+          "merek": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "description": "Opsional"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1,
+        "example": {
+          "kondisi": "perbaikan"
+        }
+      },
+      "Register": {
+        "type": "object",
+        "required": [
+          "nama",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "nama": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "example": {
+          "nama": "Ayu Lestari",
+          "email": "ayu@example.test",
+          "password": "contoh-password"
+        }
+      },
+      "Login": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "example": {
+          "email": "ayu@example.test",
+          "password": "contoh-password"
+        }
+      },
+      "Pengguna": {
+        "type": "object",
+        "required": [
+          "id",
+          "nama",
+          "email",
+          "role",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nama": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "mahasiswa",
+              "staf"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "example": {
+          "id": 1,
+          "nama": "Ayu Lestari",
+          "email": "ayu@example.test",
+          "role": "mahasiswa",
+          "createdAt": "2026-12-01T00:00:00.000Z"
+        }
+      },
+      "ResponsHealth": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data",
+          "requestId"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "up"
+                ]
+              }
+            }
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ResponsReady": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data",
+          "requestId"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "status",
+              "pemeriksaan"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "siap",
+                  "belum"
+                ]
+              },
+              "pemeriksaan": {
+                "type": "object",
+                "required": [
+                  "database"
+                ],
+                "properties": {
+                  "database": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ResponsPengguna": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data",
+          "requestId"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Pengguna"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ResponsLogin": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data",
+          "requestId"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Pengguna"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ResponsPeralatan": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data",
+          "requestId"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Peralatan"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ResponsDaftarPeralatan": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data",
+          "requestId"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "total",
+              "data"
+            ],
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Peralatan"
+                }
+              }
+            }
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ResponsError": {
+        "type": "object",
+        "required": [
+          "success",
+          "code",
+          "message",
+          "requestId"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "UNAUTHORIZED",
+              "FORBIDDEN",
+              "NOT_FOUND",
+              "CONFLICT",
+              "TOO_MANY_REQUESTS",
+              "INTERNAL"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "example": {
+          "success": false,
+          "code": "VALIDATION_ERROR",
+          "message": "Data tidak valid",
+          "details": [
+            "Field nama wajib diisi dengan teks"
+          ],
+          "requestId": "3f2b8c1e-5d4a-4e7b-9a10-2c6d8e9f0a1b"
+        }
+      }
+    }
+  }
+}
