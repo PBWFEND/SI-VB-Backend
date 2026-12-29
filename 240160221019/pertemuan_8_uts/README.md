@@ -212,4 +212,5 @@ Keep-Alive: timeout=5
 
 {"message":"Buku id 2 tidak ditemukan"}
 
-
+# KLARIFIKASI
+pada pertemuan ini ada beberapa modul yang berbeda antara saya dengan NIM 240160221004 mulai dari body.json hingga pinjaman.json
