@@ -1,0 +1,12 @@
+﻿node_modules/
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+dist/
+generated/
+prisma/generated/
+body.json
+invalid.json
+update.json

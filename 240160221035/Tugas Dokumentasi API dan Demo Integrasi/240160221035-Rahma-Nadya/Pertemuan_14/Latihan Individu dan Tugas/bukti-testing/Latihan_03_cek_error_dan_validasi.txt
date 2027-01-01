@@ -1,0 +1,66 @@
+ Select-String -Path "src\docs\openapi.ts" -Pattern "contohResponsError|INTERNAL" -Context 0,5
+>> Select-String -Path "src\validation\buku.validation.ts" -Pattern "penerbit|judul" -Context 0,260221035-Rahma-Nadya\Pertemuan_14> 
+
+> src\docs\openapi.ts:81:export const contohResponsError = {
+  src\docs\openapi.ts:82:  success: false,
+> src\docs\openapi.ts:83:  code: "INTERNAL",
+> src\docs\openapi.ts:84:  message: "Terjadi kesalahan internal pada server.",
+  src\docs\openapi.ts:85:  details: ["Periksa kembali requestId pada log server."],
+  src\docs\openapi.ts:86:  requestId: "550e8400-e29b-41d4-a716-446655440000",
+  src\docs\openapi.ts:87:};
+  src\docs\openapi.ts:88:
+  src\docs\openapi.ts:89:export const dokumenOpenAPI: DokumenOpenAPI = {
+> src\docs\openapi.ts:286:            enum: ["VALIDATION_ERROR", "NOT_FOUND", "CONFLICT", 
+"INTERNAL"],
+  src\docs\openapi.ts:287:          },
+  src\docs\openapi.ts:288:          message: { type: "string" },
+  src\docs\openapi.ts:289:          details: { type: "array", items: { type: "string" } },
+  src\docs\openapi.ts:290:          requestId: { type: "string", format: "uuid" },
+  src\docs\openapi.ts:291:        },
+> src\docs\openapi.ts:292:        example: contohResponsError,
+  src\docs\openapi.ts:293:      },
+  src\docs\openapi.ts:294:    },
+  src\docs\openapi.ts:295:    responses: {
+  src\docs\openapi.ts:296:      ResponsError: responsJson(
+  src\docs\openapi.ts:297:        "Response kegagalan standar dengan kode error dan 
+requestId.",
+> src\docs\openapi.ts:299:        contohResponsError,
+  src\docs\openapi.ts:300:      ),
+  src\docs\openapi.ts:301:    },
+  src\docs\openapi.ts:302:  },
+  src\docs\openapi.ts:303:};
+  src\docs\openapi.ts:304:
+> src\validation\buku.validation.ts:4:  judul: string;
+  src\validation\buku.validation.ts:5:  penulis: string;
+> src\validation\buku.validation.ts:6:  penerbit?: string;
+  src\validation\buku.validation.ts:7:  tahun?: number;
+  src\validation\buku.validation.ts:8:  stok: number;
+> src\validation\buku.validation.ts:12:  judul?: string;
+  src\validation\buku.validation.ts:13:  minStok?: number;
+  src\validation\buku.validation.ts:14:}
+> src\validation\buku.validation.ts:21:  const judul = typeof record.judul === "string" ? 
+record.judul.trim() : "";
+  src\validation\buku.validation.ts:22:  const penulis =
+  src\validation\buku.validation.ts:23:    typeof record.penulis === "string" ? 
+record.penulis.trim() : "";
+> src\validation\buku.validation.ts:25:  if (!judul) details.push("judul wajib diisi");
+> src\validation\buku.validation.ts:26:  if (judul.length > 100) details.push("judul 
+maksimal 100 karakter");
+  src\validation\buku.validation.ts:27:  if (!penulis) details.push("penulis wajib diisi");
+  src\validation\buku.validation.ts:28:
+> src\validation\buku.validation.ts:58:  const penerbit =
+> src\validation\buku.validation.ts:59:    typeof record.penerbit === "string" && 
+record.penerbit.trim().length > 0
+> src\validation\buku.validation.ts:60:      ? record.penerbit.trim()
+  src\validation\buku.validation.ts:61:      : undefined;
+  src\validation\buku.validation.ts:62:
+> src\validation\buku.validation.ts:64:    judul,
+  src\validation\buku.validation.ts:65:    penulis,
+> src\validation\buku.validation.ts:66:    ...(penerbit ? { penerbit } : {}),
+  src\validation\buku.validation.ts:67:    ...(tahun !== undefined ? { tahun } : {}),
+  src\validation\buku.validation.ts:68:    stok: stokMentah as number,
+> src\validation\buku.validation.ts:75:  if (typeof query.judul === "string" && 
+query.judul.trim().length > 0) {
+> src\validation\buku.validation.ts:76:    hasil.judul = query.judul.trim().toLowerCase();
+  src\validation\buku.validation.ts:77:  }
+  src\validation\buku.validation.ts:78:

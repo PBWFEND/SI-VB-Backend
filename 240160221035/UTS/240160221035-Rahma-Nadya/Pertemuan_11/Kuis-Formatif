@@ -1,0 +1,19 @@
+Kuis Formatif 
+
+1. Mengapa query terparameterisasi lebih aman dibandingkan penggabungan teks SQL?
+Query terparameterisasi lebih aman karena memisahkan struktur perintah SQL dari data input pengguna dengan mengirim nilai input sebagai parameter terikat, bukan menggabungkannya langsung ke string SQL. Karakter khusus seperti tanda kutip atau titik koma pada input akan diperlakukan sebagai nilai data biasa sehingga tidak dapat mengubah logika query atau memicu SQL Injection.
+
+2. Apa tugas utama security header terhadap browser?
+Tugas utama security header adalah memberi instruksi perlindungan kepada browser saat merender atau memproses respons dari server agar risiko serangan sisi klien dapat ditekan. Melalui header seperti X-Content-Type-Options, X-Frame-Options, atau Content-Security-Policy, browser diarahkan untuk mencegah MIME-type sniffing, clickjacking, dan eksekusi skrip berbahaya (XSS).
+
+3. Mengapa CORS bukan mekanisme keamanan?
+CORS bukan mekanisme keamanan penuh karena kebijakan Cross-Origin Resource Sharing hanya diberlakukan oleh browser pada request lintas origin, bukan sebagai penghalang akses langsung ke server. Klien di luar browser seperti curl, skrip otomatisasi, atau layanan backend lain tetap dapat memanggil endpoint API, sehingga CORS tidak dapat menggantikan autentikasi, otorisasi, maupun validasi akses yang sesungguhnya.
+
+4. Apa tujuan rate limiting pada endpoint login?
+Tujuan rate limiting pada endpoint login adalah membatasi frekuensi percobaan masuk dari satu sumber dalam rentang waktu tertentu untuk menghambat serangan brute force dan credential stuffing. Selain mempersulit percobaan tebak password otomatis, pembatasan ini juga menjaga kestabilan server agar tidak terbebani lonjakan request berulang.
+
+5. Mengapa error handler tidak boleh mengirim pesan error database kepada client?
+Error handler tidak boleh mengirim pesan error database ke client karena pesan teknis tersebut bisa membocorkan informasi internal sistem, seperti nama tabel, nama kolom, tipe database, atau detail query yang membantu penyerang memetakan struktur aplikasi. Respons yang aman cukup memberikan pesan kesalahan yang umum dan jelas bagi pengguna, sementara rincian teknis dicatat di log internal server.
+
+6. Mengapa secret harus dibaca dari environment?
+Secret seperti kunci JWT, API key, dan kredensial database perlu dibaca dari environment agar nilai sensitif terpisah dari kode sumber dan tidak ikut tersimpan atau terekspos di repositori kode. Pendekatan ini juga memudahkan pengelolaan konfigurasi yang berbeda antarlingkungan (development, staging, dan production) serta memungkinkan penggantian secret tanpa mengubah kode program.

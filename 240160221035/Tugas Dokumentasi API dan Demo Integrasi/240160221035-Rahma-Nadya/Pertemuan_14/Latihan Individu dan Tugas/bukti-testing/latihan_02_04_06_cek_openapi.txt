@@ -1,0 +1,30 @@
+PS D:\PRAK-BACKEND-RAHMA\SI-VB-Backend\240160221035\Tugas Dokumentasi API dan Demo Integrasi\240160221035-Rahma-Nadya\Pertemuan_14> Select-String -Path "src\docs\openapi.ts" -Pattern "429|maxLength|delete:|204|404" -Context 0,1
+
+> src\docs\openapi.ts:159:          "429": { $ref: 
+"#/components/responses/ResponsError" },
+  src\docs\openapi.ts:160:        },
+> src\docs\openapi.ts:183:          "404": { $ref: 
+"#/components/responses/ResponsError" },
+  src\docs\openapi.ts:184:        },
+> src\docs\openapi.ts:186:      delete: {
+  src\docs\openapi.ts:187:        tags: ["Buku"],
+> src\docs\openapi.ts:201:          "204": {
+  src\docs\openapi.ts:202:            description: "Buku berhasil dihapus.",
+> src\docs\openapi.ts:205:          "404": { $ref: 
+"#/components/responses/ResponsError" },
+  src\docs\openapi.ts:206:        },
+> src\docs\openapi.ts:217:          judul: { type: "string", minLength: 1, 
+maxLength: 50 },
+> src\docs\openapi.ts:218:          penulis: { type: "string", minLength: 1, 
+maxLength: 80 },
+> src\docs\openapi.ts:219:          penerbit: { type: "string", minLength: 
+1, maxLength: 80 },
+  src\docs\openapi.ts:220:          stok: { type: "integer", minimum: 0 },
+> src\docs\openapi.ts:228:          judul: { type: "string", minLength: 1, 
+maxLength: 50 },
+> src\docs\openapi.ts:229:          penulis: { type: "string", minLength: 1, 
+maxLength: 80 },
+> src\docs\openapi.ts:230:          penerbit: { type: "string", minLength: 
+1, maxLength: 80 },
+  src\docs\openapi.ts:231:          stok: {
+                                        
