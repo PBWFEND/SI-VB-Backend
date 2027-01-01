@@ -1,0 +1,20 @@
+PS D:\PRAK-BACKEND-RAHMA\SI-VB-Backend\240160221035\Tugas Finalisasi dan Deployment\240160221035-Rahma-Nadya\Pertemuan_15> Remove-Item Env:NODE_ENV -ErrorAction SilentlyContinue
+>> npm run preflight
+>> $LASTEXITCODE
+>> 
+>> $env:NODE_ENV = "production"
+>> npm run preflight
+>> $LASTEXITCODE
+>> Remove-Item Env:NODE_ENV -ErrorAction SilentlyContinue
+
+> bookspace@1.0.0 preflight
+> node -e "const fs=require(\"fs\"); const ok=fs.existsSync(\"dist/server.js\") && fs.existsSync(\".env.example\"); console.log(JSON.stringify({ok, entry:\"dist/server.js\", envExample:fs.existsSync(\".env.example\")})); process.exit(ok?0:1)"
+
+{"ok":true,"entry":"dist/server.js","envExample":true}
+0
+
+> bookspace@1.0.0 preflight
+> node -e "const fs=require(\"fs\"); const ok=fs.existsSync(\"dist/server.js\") && fs.existsSync(\".env.example\"); console.log(JSON.stringify({ok, entry:\"dist/server.js\", envExample:fs.existsSync(\".env.example\")})); process.exit(ok?0:1)"
+
+{"ok":true,"entry":"dist/server.js","envExample":true}
+0

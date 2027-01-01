@@ -1,0 +1,43 @@
+PS D:\PRAK-BACKEND-RAHMA\SI-VB-Backend\240160221035\Tugas Dokumentasi API dan Demo Integrasi\240160221035-Rahma-Nadya\Pertemuan_14> $env:API_BASE_URL="http://localhost:3010"
+>> & { "=== RUN 1 ==="; npm run client; "=== RUN 2 ==="; npm run client } | Tee-Object -FilePath "ss_client_2x_live.txt"
+=== RUN 1 ===
+
+> bookspace@1.0.0 client
+> tsx src/docs/client-demo.ts
+
+{
+  "timestamp": "2026-12-26T15:14:11.690Z",
+  "daftar": {
+    "ok": false,
+    "status": 401,
+    "error": "Token tidak ditemukan",
+    "requestId": "e130307a-f21c-4d27-a5ad-d085c6ed16e1"
+  },
+  "detail": {
+    "ok": false,
+    "status": 401,
+    "error": "Token tidak ditemukan",
+    "requestId": "2cce546d-8f2f-48b6-b0e2-789a0eec62e1"
+  }
+}
+=== RUN 2 ===
+
+> bookspace@1.0.0 client
+> tsx src/docs/client-demo.ts
+
+{
+  "timestamp": "2026-12-26T15:14:13.226Z",
+  "daftar": {
+    "ok": false,
+    "status": 401,
+    "error": "Token tidak ditemukan",
+    "requestId": "3f8df01b-51de-49b3-83bf-d8d349b92191"
+  },
+  "detail": {
+    "ok": false,
+    "status": 401,
+    "error": "Token tidak ditemukan",
+    "requestId": "2f0a93b1-a632-4aff-9858-b8776d9638f8"
+  }
+}
+PS D:\PRAK-BACKEND-RAHMA\SI-VB-Backend\240160221035\Tugas Dokumentasi API dan Demo Integrasi\240160221035-Rahma-Nadya\Pertemuan_14> 

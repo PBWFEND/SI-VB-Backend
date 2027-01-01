@@ -1,0 +1,33 @@
+PS D:\PRAK-BACKEND-RAHMA\SI-VB-Backend\240160221035\Tugas Finalisasi dan Deployment\240160221035-Rahma-Nadya\Pertemuan_15> npm test
+
+> bookspace@1.0.0 test
+> node --test --import tsx tests/unit/validasi.test.ts tests/integration/buku.test.ts
+
+▶ Integration Test API
+  ✔ GET /health mengembalikan status 200 dan header X-Request-Id (146.1419ms)
+  ✔ GET /api/buku tanpa token mengembalikan 401 (13.5352ms)
+  ✔ POST /api/buku tanpa token mengembalikan 401 (93.0847ms)
+  ﹣ GET /api/buku dengan auth mengembalikan 200 (0.6523ms) # Set TEST_AUTH_TOKEN untuk menjalankan skenario terautentikasi
+  ﹣ POST /api/buku dengan auth menolak payload tidak valid (400) (0.3405ms) # Set TEST_AUTH_TOKEN untuk menjalankan skenario terautentikasi
+  ﹣ POST /api/buku dengan auth menolak judul 101 karakter (400) (0.2435ms) # Set TEST_AUTH_TOKEN untuk menjalankan skenario terautentikasi
+  ﹣ DELETE /api/buku/:id dengan auth mengembalikan 204 untuk ID valid (0.4179ms) # Set TEST_AUTH_TOKEN untuk menjalankan skenario terautentikasi
+  ﹣ DELETE /api/buku/:id dengan auth mengembalikan 404 untuk ID tidak ada (0.308ms) # Set TEST_AUTH_TOKEN untuk menjalankan skenario terautentikasi
+✔ Integration Test API (271.3217ms)
+▶ validasiDataBuku
+  ✔ menormalkan judul/penulis dan menerima stok 0 (1.9038ms)
+  ✔ menolak judul kosong dan stok negatif dengan AppError (3.4724ms)
+  ✔ menolak judul sepanjang 101 karakter dengan status 400 (0.4459ms)
+✔ validasiDataBuku (7.8738ms)
+▶ validasiFilter
+  ✔ memfilter judul case-insensitive dan minStok valid (0.5436ms)
+  ✔ menolak minStok non-numerik (0.3771ms)
+✔ validasiFilter (1.3128ms)
+ℹ tests 13
+ℹ suites 3
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 5
+ℹ todo 0
+ℹ duration_ms 5902.3618
+PS D:\PRAK-BACKEND-RAHMA\SI-VB-Backend\240160221035\Tugas Finalisasi dan Deployment\240160221035-Rahma-Nadya\Pertemuan_15> 
