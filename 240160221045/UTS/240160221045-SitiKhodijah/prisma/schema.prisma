@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "./generated"
@@ -17,4 +18,16 @@ model Buku {
   updatedAt DateTime @updatedAt
 
   @@map("buku")
+}
+
+model Pengguna {
+  id           Int      @id @default(autoincrement())
+  nama         String
+  nim          String   @unique
+  email        String   @unique
+  passwordHash String
+  role         String   @default("mahasiswa")
+  createdAt    DateTime @default(now())
+
+  @@map("pengguna")
 }

@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+﻿import { Request, Response, NextFunction } from "express";
 import * as BukuService from "../service/buku.service.js";
 
 export const getAllBuku = async (
@@ -42,8 +42,15 @@ export const createBuku = async (
   try {
     const { judul, penulis, tahun, stok } = req.body;
 
+    if (typeof judul !== "string" || judul.trim().length < 3) {
+      res.status(400).json({
+        success: false,
+        message: "Judul minimal 3 karakter",
+      });
+      return;
+    }
+
     if (
-      typeof judul !== "string" || !judul.trim() ||
       typeof penulis !== "string" || !penulis.trim() ||
       !Number.isInteger(tahun) || tahun < 1 ||
       !Number.isInteger(stok) || stok < 0
@@ -90,8 +97,11 @@ export const updateBuku = async (
     } = {};
 
     if (judul !== undefined) {
-      if (typeof judul !== "string" || !judul.trim()) {
-        res.status(400).json({ success: false, message: "Judul tidak valid" });
+      if (typeof judul !== "string" || judul.trim().length < 3) {
+        res.status(400).json({
+          success: false,
+          message: "Judul minimal 3 karakter",
+        });
         return;
       }
       data.judul = judul.trim();
