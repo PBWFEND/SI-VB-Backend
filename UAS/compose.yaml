@@ -1,0 +1,20 @@
+
+services:
+  api:
+    build: .
+    container_name: perpustakaan-pertemuan-15
+    ports:
+      - "${PORT:-3015}:3015"
+    environment:
+      NODE_ENV: production
+      PORT: 3015
+      DATABASE_URL: "file:/app/data/pertemuan-15.db"
+      LOG_LEVEL: info
+      CORS_ORIGIN: "http://localhost:5173"
+    volumes:
+      - data_perpustakaan:/app/data
+    restart: unless-stopped
+    init: true
+
+volumes:
+  data_perpustakaan:
